@@ -64,9 +64,6 @@ enum Sayfa: Hashable { case ana, sefer, hangar, atolye, gorevler, defter, ayarla
         switch o.evre {
         case .oynuyor: if pencere == .kart { pencere = .yok; Ses.ortak.kis(false) }
         case .kart(let l): if kartNo != o.kartNo || pencere != .kart { kartlar = l; kartNo = o.kartNo; pencere = .kart; Ses.ortak.kis(true) }
-            #if targetEnvironment(simulator)
-            if CommandLine.arguments.contains("-eskikart") { kartNo = 0 } // GEÇİCİ: düzeltmeden önceki davranış, karşılaştırma için
-            #endif
         case .bolge(let z): if pencere != .bolge { ozet = z; pencere = .bolge; Ses.ortak.kis(true) }
         case .bitti:
             let k = o.sonuc; let kut = p.isle(k, bugun: Self.gun(), dun: Self.gun(-1)); kaydet()
