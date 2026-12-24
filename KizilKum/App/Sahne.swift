@@ -8,7 +8,7 @@ final class Sahne: SKScene {
     private var gemi: ResimDugum!, gemiGolge: SKSpriteNode!, kalkan: SKSpriteNode!, isiNode: [ObjectIdentifier: IsinDugum] = [:], motorlar: [SKSpriteNode] = [], filmler: [String: [SKTexture]] = [:]
     private var zemin: [SKSpriteNode] = [], bulutAlt: [SKSpriteNode] = [], bulutUst: [SKSpriteNode] = [], zeminBoy = 750.0, zeminBolge: Bolge?, zeminKay = 0.0
     private var testereler: [SKSpriteNode] = [], sahinler: [SKSpriteNode] = [], havuz: [String: [SKSpriteNode]] = [:]
-    private var karanlik: SKSpriteNode?, no = 0, hazir = false, muzikDev = false, pencereSure = 0.0
+    private var karanlik: SKSpriteNode?, no = 0, hazir = false, sonMuzik: Muzik?, pencereSure = 0.0
     private var surukleyen: UITouch?, sonYer = CGPoint.zero
     #if targetEnvironment(simulator)
     var bot: Bot?
@@ -68,7 +68,7 @@ final class Sahne: SKScene {
             for (z, al, ust) in [(-80.0, 0.34, false), (45, 0.10, true)] { for _ in 0..<(Int(Ekran.boy / 640) + 2) { let n = SKSpriteNode(texture: g.orta, size: CGSize(width: 460, height: 640.6)); n.zPosition = z; n.alpha = al; n.color = sis; n.colorBlendFactor = 1; dunya.addChild(n); if ust { bulutUst.append(n) } else { bulutAlt.append(n) } } }
         }
         // Bölge oynanırken sıradakiler hazırlanır: dev, sonraki zemin, dev müziği ve sonraki müzik
-        Task.detached(priority: .utility) { Dokular.ortak.devHazirla(b.boss); if let s = sonraki, !Olcum.eski { Gorsel.ortak.zeminHazirla(s) } }
+        Task.detached(priority: .utility) { Dokular.ortak.devHazirla(b.boss); if let s = sonraki, !Olcum.eski { Olcum.olay("zemin+"); Gorsel.ortak.zeminHazirla(s); Olcum.olay("zemin-") } }
         let m = Oyun.muzikler(b); Ses.ortak.muzikHazirla([m.yol, m.dev] + (sonraki.map { [Oyun.muzikler($0).yol] } ?? []))
     }
     private func zeminAdim(_ dt: Double) {
@@ -97,7 +97,7 @@ final class Sahne: SKScene {
         olaylar(); zeminAdim(dt); esle(dt); efekt.adim(dt); hud.guncelle(oyun, dt)
         if sarsinti > 0.2 { sarsinti *= pow(0.02, dt * 2.2); if depo.p.ayar.sarsinti { dunya.position = CGPoint(x: .random(in: -1...1) * sarsinti, y: .random(in: -1...1) * sarsinti) } } else { dunya.position = .zero }
         Ses.ortak.gerilim(oyun.gerilim)
-        if (oyun.dev != nil) != muzikDev { muzikDev = oyun.dev != nil; Ses.ortak.muzik(oyun.muzik) }
+        let m = oyun.muzik; if m != sonMuzik { sonMuzik = m; Ses.ortak.muzik(m) } // dev gelince, ölünce ve pencere açılmadan bölge değişince (Sonsuz, Dev Avı)
         depo.guncelle()
     }
 

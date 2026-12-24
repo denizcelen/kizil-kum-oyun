@@ -63,7 +63,7 @@ final class Ses: @unchecked Sendable {
     private func kis01(_ x: Double) -> Double { min(max(x, 0), 1) }
     func muzik(_ m: Muzik) {
         let t = CACurrentMediaTime()
-        kuyruk.async { [self] in istenen = m; istekZamani = t; if m == .menu { hedefKat = [1, 0.7, 0] }; if !tutulan.contains(m) { tut([m]) }; if simdiki != m { muzikCal(m) } }
+        kuyruk.async { [self] in istenen = m; if simdiki != m { istekZamani = t }; if m == .menu { hedefKat = [1, 0.7, 0] }; if !tutulan.contains(m) { tut([m]) }; if simdiki != m { muzikCal(m) } }
     }
     /// Birazdan çalacak parçaları oynarken düşük öncelikle üretir; listede olmayanlar bellekten atılır (parça başına ~57 MB)
     func muzikHazirla(_ l: [Muzik]) {
@@ -80,6 +80,7 @@ final class Ses: @unchecked Sendable {
     private func uret(_ m: Muzik, acil: Bool) {
         (acil ? DispatchQueue.global(qos: .userInitiated) : uretim).async { [self] in
             guard kuyruk.sync(execute: { hazirMuzik[m] == nil && (acil || tutulan.contains(m)) && uretilen.insert(m).inserted }) else { return }
+            Olcum.olay(m.rawValue + "+"); defer { Olcum.olay(m.rawValue + "-") }
             let l = (0..<3).map { k -> AVAudioPCMBuffer in let (a, b) = Sentez.muzik(m, katman: k), t = AVAudioPCMBuffer(pcmFormat: stereo, frameCapacity: AVAudioFrameCount(a.count))!; t.frameLength = AVAudioFrameCount(a.count); a.withUnsafeBufferPointer { t.floatChannelData![0].update(from: $0.baseAddress!, count: a.count) }; b.withUnsafeBufferPointer { t.floatChannelData![1].update(from: $0.baseAddress!, count: a.count) }; return t }
             kuyruk.async { [self] in uretilen.remove(m); if tutulan.contains(m), !Olcum.eski { hazirMuzik[m] = l }; if bekleyenMuzik == m { baslat(m, l) } }
         }
