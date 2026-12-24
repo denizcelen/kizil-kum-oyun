@@ -48,9 +48,12 @@ extension Oyun {
         if d.tur == .tatu, case .serbest = d.gidis { d.aci = d.yas * 9 * d.sag }
     }
     private func dal(_ d: DusmanV) {
-        geril(d, 0); guard d.tur == .sirtlan else { return }
+        // Aynı anda dalan sayısı sınırlı: sıra bir anda boşalmasın, işaretler üst üste binmesin
+        var yer = Denge.enCokDalan - dusmanlar.lazy.filter { switch $0.gidis { case .gerilme, .dalis: $0.boss == nil && !$0.olu; default: false } }.count
+        guard yer > 0 else { d.sayac = min(d.sayac, 1.6); return }
+        geril(d, 0); olay(.parca(.uyari, d.konum - V(0, d.r + 12), 1, .beyaz)); yer -= 1; guard d.tur == .sirtlan else { return }
         var c = 0 // sırtlan tek dalmaz: yakındaki en çok iki sırtlan peşinden gelir
-        for x in yakin(d.konum, 110) where x !== d && x.tur == .sirtlan && x.sersem <= 0 && x.donuk <= 0 && c < 2 { switch x.gidis { case .serbest: break; case .dizi where x.giris >= 1: break; default: continue }; c += 1; geril(x, Double(c) * 0.22) }
+        for x in yakin(d.konum, 110) where x !== d && x.tur == .sirtlan && x.sersem <= 0 && x.donuk <= 0 && c < min(2, yer) { switch x.gidis { case .serbest: break; case .dizi where x.giris >= 1: break; default: continue }; c += 1; geril(x, Double(c) * 0.22) }
     }
     /// Sahne için saldırı işareti, 0…1: gerilen ya da ateş etmek üzere olan düşman şişer
     func hazirlik(_ d: DusmanV) -> Double {
@@ -60,7 +63,7 @@ extension Oyun {
         if [.tilki, .sirtlan].contains(t), case .dizi = d.gidis { return 0 }
         return kis(1 - d.atis / Denge.atisIsareti, 0, 1)
     }
-    private func geril(_ d: DusmanV, _ gec: Double) { d.gidis = .gerilme; d.hazir = Denge.gerilme + gec; d.sayac = 0; olay(.parca(.uyari, d.konum - V(0, d.r + 12), 1, .beyaz)) }
+    private func geril(_ d: DusmanV, _ gec: Double) { d.gidis = .gerilme; d.hazir = Denge.gerilme + gec; d.sayac = 0 }
     private func serbest(_ d: DusmanV, _ dt: Double) {
         let v = d.deger.hiz; d.sayac += dt
         func in_(_ y: Double, _ k: Double = 1) { d.konum.y += (y - d.konum.y > 0 ? min(v * k, (y - d.konum.y) * 2) : max(-v * k, (y - d.konum.y) * 2)) * dt }

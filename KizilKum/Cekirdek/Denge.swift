@@ -74,7 +74,7 @@ enum Denge {
     /// Sersemletme: hasar birikimi (cana oranla, saniyede sersemSonum kadar söner) eşiği geçince düşman durur, dalışı ya da atışı bozulur. Kalkan kırılınca da olur.
     static let sersemEsik = 0.5, sersemEsikElit = 0.3, sersemSonum = 0.8, sersemSure = 0.40, sersemKalkan = 0.70, sersemAra = 2.6
     /// Dalış öncesi gerilme; atıştan önce şişmenin görünme süresi
-    static let gerilme = 0.42, atisIsareti = 0.30
+    static let gerilme = 0.42, atisIsareti = 0.30, enCokDalan = 4
     /// Vuruş durağı: iri düşman ölünce, gemi vurulunca, dev öfkelenince düşman tarafı kısacık donar (gemi donmaz)
     static let durusOlum = 0.05, durusHasar = 0.09, durusDev = 0.14, durusAra = 0.5
     /// L. seviyeden L+1'e gereken deneyim
