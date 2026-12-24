@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// Yalnız benzetimde: ekran görüntüsü için uygulamayı istenen duruma getirir (telefona giden pakette yoktur).
-/// -sayfa hangar | -kosu 3 (bölge) -mod sonsuz -dalga 5 -bot | -pencere kart | -zengin | -devam (diskteki yarım koşuyu açar)
+/// -sayfa hangar | -kosu 3 (bölge) -mod sonsuz -dalga 5 -bot | -pencere kart | -zengin | -devam (diskteki yarım koşuyu açar) | -olcum [-eski] (bölge geçişini ölçer)
 @MainActor enum Deneme {
     static func arg(_ a: String) -> String? { let l = CommandLine.arguments; return l.firstIndex(of: a).flatMap { $0 + 1 < l.count ? l[$0 + 1] : nil } }
     static func kur(_ d: Depo) {
@@ -18,6 +18,7 @@ import SwiftUI
                 if let w = arg("-dalga"), let w = Int(w) { o.dalga = w - 1 }; o.o.can = o.o.enCan }
         }
         if CommandLine.arguments.contains("-devam") { d.devamEt() }
+        if CommandLine.arguments.contains("-olcum") { Task { await Olcum.gecisler(d) } }
         if arg("-pencere") == "hemen" { d.duraklat() } // dalga başlamadan durur: arkaya geçiş kaydı bununla denenir
         if arg("-pencere") == "kart" { d.kartlar = [KartSecenek(tur: .silah(.gunes), seviye: 10), KartSecenek(tur: .silah(.simsek), seviye: 1), KartSecenek(tur: .pasif(.kritik), seviye: 2)]; Task { try? await Task.sleep(for: .seconds(2)); d.oyun?.evre = .kart(d.kartlar) } }
         // Boss sonrası gibi: kart ekranı kapanır kapanmaz yenisi gelir, 6 kez. Sonunda oyun sürüyor olmalı

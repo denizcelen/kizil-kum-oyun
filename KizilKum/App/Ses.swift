@@ -8,6 +8,9 @@ final class Ses: @unchecked Sendable {
     private var calarlar: [AVAudioPlayerNode] = [], sira = 0, kat: [AVAudioPlayerNode] = []
     private let mono = AVAudioFormat(standardFormatWithSampleRate: Sentez.hiz, channels: 1)!, stereo = AVAudioFormat(standardFormatWithSampleRate: Sentez.hiz, channels: 2)!
     private var tampon: [String: [AVAudioPCMBuffer]] = [:], sonCalma: [String: Double] = [:], simdiki: Muzik?, istenen: Muzik?, hedefKat: [Float] = [1, 0, 0], kisik = false, zincir = 0, zincirZaman = 0.0
+    /// Müzik hazırlığı: üretilmiş parçalar, bellekte tutulacaklar, şu an üretilenler, üretimi bitince çalacak olan
+    private let uretim = DispatchQueue(label: "muzik-uretim", qos: .utility)
+    private var hazirMuzik: [Muzik: [AVAudioPCMBuffer]] = [:], tutulan: [Muzik] = [], uretilen: Set<Muzik> = [], bekleyenMuzik: Muzik?, istekZamani = 0.0
     private var sesSeviye: Float = 0.8, muzikSeviye: Float = 0.6, calisiyor = false
 
     func basla() {
@@ -18,6 +21,7 @@ final class Ses: @unchecked Sendable {
             for _ in 0..<3 { let c = AVAudioPlayerNode(); motor.attach(c); motor.connect(c, to: muzikler, format: stereo); kat.append(c) }
             seviye(); ac()
             for b in [AVAudioSession.interruptionNotification, .AVAudioEngineConfigurationChange, UIApplication.didBecomeActiveNotification] { NotificationCenter.default.addObserver(forName: b, object: nil, queue: nil) { [weak self] _ in self?.kuyruk.asyncAfter(deadline: .now() + 0.2) { self?.ac() } } }
+            NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil) { [weak self] _ in self?.kuyruk.async { if let s = self { s.hazirMuzik = s.hazirMuzik.filter { $0.key == s.istenen } } } }
             for s in SesTuru.allCases { hazirla(s.rawValue, Sentez.ses(s)) }
             for s in Silah.allCases { for e in [false, true] { hazirla("a.\(s.rawValue).\(e)", Sentez.atis(s, evrim: e)) } }
             // Cevher toplarken yükselen beş sesli dizi
@@ -57,19 +61,34 @@ final class Ses: @unchecked Sendable {
         for i in 0..<3 { hedefKat[i] += (h[i] - hedefKat[i]) * 0.06 }; let v = hedefKat; kuyruk.async { [self] in for (c, x) in zip(kat, v) { c.volume = x } }
     }
     private func kis01(_ x: Double) -> Double { min(max(x, 0), 1) }
-    func muzik(_ m: Muzik) { kuyruk.async { [self] in istenen = m; if m == .menu { hedefKat = [1, 0.7, 0] }; if simdiki != m { muzikCal(m) } } }
+    func muzik(_ m: Muzik) {
+        let t = CACurrentMediaTime()
+        kuyruk.async { [self] in istenen = m; istekZamani = t; if m == .menu { hedefKat = [1, 0.7, 0] }; if !tutulan.contains(m) { tut([m]) }; if simdiki != m { muzikCal(m) } }
+    }
+    /// Birazdan çalacak parçaları oynarken düşük öncelikle üretir; listede olmayanlar bellekten atılır (parça başına ~57 MB)
+    func muzikHazirla(_ l: [Muzik]) {
+        if Olcum.eski { return }
+        kuyruk.async { [self] in tut(l); guard muzikSeviye > 0 else { return }; for m in l where hazirMuzik[m] == nil && bekleyenMuzik != m { uret(m, acil: false) } }
+    }
+    private func tut(_ l: [Muzik]) { tutulan = l; hazirMuzik = hazirMuzik.filter { l.contains($0.key) } }
     private func muzikCal(_ m: Muzik) {
         guard calisiyor, muzikSeviye > 0 || simdiki == nil else { simdiki = m; return }
-        simdiki = m
-        // Üretim ayrı sırada: efektler takılmasın
-        DispatchQueue.global(qos: .userInitiated).async { [self] in
+        simdiki = m; bekleyenMuzik = m
+        if let l = hazirMuzik[m] { baslat(m, l) } else { uret(m, acil: true) }
+    }
+    /// Üretim ses sırasının dışında yapılır: efektler takılmasın
+    private func uret(_ m: Muzik, acil: Bool) {
+        (acil ? DispatchQueue.global(qos: .userInitiated) : uretim).async { [self] in
+            guard kuyruk.sync(execute: { hazirMuzik[m] == nil && (acil || tutulan.contains(m)) && uretilen.insert(m).inserted }) else { return }
             let l = (0..<3).map { k -> AVAudioPCMBuffer in let (a, b) = Sentez.muzik(m, katman: k), t = AVAudioPCMBuffer(pcmFormat: stereo, frameCapacity: AVAudioFrameCount(a.count))!; t.frameLength = AVAudioFrameCount(a.count); a.withUnsafeBufferPointer { t.floatChannelData![0].update(from: $0.baseAddress!, count: a.count) }; b.withUnsafeBufferPointer { t.floatChannelData![1].update(from: $0.baseAddress!, count: a.count) }; return t }
-            kuyruk.async { [self] in
-                guard istenen == m, motor.isRunning else { return }
-                for c in kat { c.stop() }; for (i, c) in kat.enumerated() { c.volume = hedefKat[i]; c.scheduleBuffer(l[i], at: nil, options: .loops) }
-                let z = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.08)); for c in kat { c.play(at: z) }
-            }
+            kuyruk.async { [self] in uretilen.remove(m); if tutulan.contains(m), !Olcum.eski { hazirMuzik[m] = l }; if bekleyenMuzik == m { baslat(m, l) } }
         }
+    }
+    private func baslat(_ m: Muzik, _ l: [AVAudioPCMBuffer]) {
+        guard istenen == m, motor.isRunning else { return }
+        bekleyenMuzik = nil; Olcum.muzik(m.rawValue, CACurrentMediaTime() - istekZamani)
+        for c in kat { c.stop() }; for (i, c) in kat.enumerated() { c.volume = hedefKat[i]; c.scheduleBuffer(l[i], at: nil, options: .loops) }
+        let z = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.08)); for c in kat { c.play(at: z) }
     }
 }
 

@@ -8,7 +8,7 @@ final class Sahne: SKScene {
     private var gemi: ResimDugum!, gemiGolge: SKSpriteNode!, kalkan: SKSpriteNode!, isiNode: [ObjectIdentifier: IsinDugum] = [:], motorlar: [SKSpriteNode] = [], filmler: [String: [SKTexture]] = [:]
     private var zemin: [SKSpriteNode] = [], bulutAlt: [SKSpriteNode] = [], bulutUst: [SKSpriteNode] = [], zeminBoy = 750.0, zeminBolge: Bolge?, zeminKay = 0.0
     private var testereler: [SKSpriteNode] = [], sahinler: [SKSpriteNode] = [], havuz: [String: [SKSpriteNode]] = [:]
-    private var karanlik: SKSpriteNode?, no = 0, hazir = false, muzikDev = false
+    private var karanlik: SKSpriteNode?, no = 0, hazir = false, muzikDev = false, pencereSure = 0.0
     private var surukleyen: UITouch?, sonYer = CGPoint.zero
     #if targetEnvironment(simulator)
     var bot: Bot?
@@ -58,7 +58,7 @@ final class Sahne: SKScene {
         let s = SKSpriteNode(texture: SKTexture(cgImage: c.makeImage()!), size: CGSize(width: Ekran.en + 30, height: Ekran.boy + 30)); s.position = CGPoint(x: Ekran.en / 2, y: Ekran.boy / 2); s.zPosition = 1; dunya.addChild(s)
     }
     private func zeminKur(_ b: Bolge) {
-        guard zeminBolge != b else { return }; if let e = zeminBolge { Gorsel.ortak.bosalt("z_" + e.rawValue) }; zeminBolge = b
+        guard zeminBolge != b else { return }; zeminBolge = b; let sonraki = oyun.gelecekBolge; Gorsel.ortak.zeminTut([b] + (sonraki.map { [$0] } ?? []))
         (zemin + bulutAlt + bulutUst).forEach { $0.removeFromParent() }; zemin = []; bulutAlt = []; bulutUst = []; Dokular.ortak.bosalt("z.")
         let en = 428.0, d: SKTexture; var soluk = 0.0
         if let g = Gorsel.ortak.al("z_" + b.rawValue) { d = g.orta; zeminBoy = en * g.boy.height / g.boy.width } else { d = Dokular.ortak.tek("z.d", sinir: (V(-187.5, -375), V(187.5, 375))) { ZeminResim.al(b).doseme }.0; zeminBoy = en * 2; soluk = 0.55 }
@@ -67,7 +67,9 @@ final class Sahne: SKScene {
             let sis = b.renk.karis(Renk(0xB8A8E0), 0.55).ui
             for (z, al, ust) in [(-80.0, 0.34, false), (45, 0.10, true)] { for _ in 0..<(Int(Ekran.boy / 640) + 2) { let n = SKSpriteNode(texture: g.orta, size: CGSize(width: 460, height: 640.6)); n.zPosition = z; n.alpha = al; n.color = sis; n.colorBlendFactor = 1; dunya.addChild(n); if ust { bulutUst.append(n) } else { bulutAlt.append(n) } } }
         }
-        Task.detached(priority: .utility) { Dokular.ortak.devHazirla(b.boss) }
+        // Bölge oynanırken sıradakiler hazırlanır: dev, sonraki zemin, dev müziği ve sonraki müzik
+        Task.detached(priority: .utility) { Dokular.ortak.devHazirla(b.boss); if let s = sonraki, !Olcum.eski { Gorsel.ortak.zeminHazirla(s) } }
+        let m = Oyun.muzikler(b); Ses.ortak.muzikHazirla([m.yol, m.dev] + (sonraki.map { [Oyun.muzikler($0).yol] } ?? []))
     }
     private func zeminAdim(_ dt: Double) {
         let h = oyun.dev != nil ? 26.0 : 48, yan = (oyun.o.konum.x / Ekran.en - 0.5); zeminKay += h * dt
@@ -76,12 +78,17 @@ final class Sahne: SKScene {
     }
 
     // MARK: kare
+    /// Pencere değişince çağrılır: duran çizim yeniden başlar
+    func uyandir() { pencereSure = 0; view?.isPaused = false }
     override func update(_ simdi: TimeInterval) {
+        Olcum.kare()
         var dt = son == 0 ? 1 / 60 : min(simdi - son, 0.05); son = simdi; if abs(dt - 1 / 60) < 0.004 { dt = 1 / 60 }
         #if targetEnvironment(simulator)
         if bot != nil, depo.pencere == .kart { depo.kartSec(0) }
         #endif
-        guard case .yok = depo.pencere else { olaylar(); return }
+        guard case .yok = depo.pencere else { // son patlamalar 1 sn daha oynar, sonra çizim durur (pil, ısı)
+            olaylar(); pencereSure += dt; if pencereSure > 1, !Olcum.eski { son = 0; view?.isPaused = true }; return }
+        pencereSure = 0
         #if targetEnvironment(simulator)
         bot?.adim()
         #endif

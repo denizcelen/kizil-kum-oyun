@@ -86,7 +86,8 @@ final class Oyun {
         var k = KosuSonucu(); k.mod = ayar.mod; k.gemi = ayar.gemi; k.zorluk = ayar.zorluk; k.puan = puan; k.altin = altin; k.bolgeler = bolgeler; k.kazandi = kazandi
         k.say = say; k.say["kombo"] = enKombo; k.say["sure"] = Int(zaman); k.say["seviye"] = seviye; k.say["altin"] = altin; k.say["dalga"] = toplamDalga; return k
     }
-    var muzik: Muzik { dev != nil && dev?.olu == false ? (bolge == .firtina ? .sonBoss : .boss) : Muzik(rawValue: bolge.rawValue)! }
+    var muzik: Muzik { dev != nil && dev?.olu == false ? Self.muzikler(bolge).dev : Self.muzikler(bolge).yol }
+    static func muzikler(_ b: Bolge) -> (yol: Muzik, dev: Muzik) { (Muzik(rawValue: b.rawValue)!, b == .firtina ? .sonBoss : .boss) }
     /// Müzik katmanı 0...2: gerilim
     var gerilim: Double { dev != nil ? 1 : kis(Double(dalga - 1) / 6, 0, 1) * 0.55 + (o.can < o.enCan * 0.3 ? 0.35 : 0) }
     var eldekiler: [KartSecenek] { silahlar.map { KartSecenek(tur: .silah($0.tur), seviye: $0.seviye) } + Kart.allCases.compactMap { k in kartlar[k].map { KartSecenek(tur: .pasif(k), seviye: $0) } } }
@@ -173,9 +174,11 @@ final class Oyun {
         dalga = 0; ara = 1.4; bolgeHasar = 0; bolgeBas = (altin, puan, say["oldur"] ?? 0, zaman); bitisSayaci = -1; dev = nil
         olay(.bolge(bolge)); if ayar.mod == .avcilar { dalga = Self.dalgaSayisi - 1 }
     }
-    private func sonraki() -> Bolge? {
+    /// Bu bölge bitince gelecek olan; sahne zeminini ve müziğini önceden hazırlar
+    var gelecekBolge: Bolge? { sonraki(bolgeSayisi + 1) }
+    private func sonraki(_ biten: Int) -> Bolge? {
         switch ayar.mod { case .sefer: return bolge.sira + 1 < Bolge.allCases.count ? Bolge.allCases[bolge.sira + 1] : nil
-        case .sonsuz: return Bolge.allCases[(bolge.sira + 1) % 9]; case .gunluk: return nil; case .avcilar: return bolgeSayisi < 10 ? Bolge.allCases[min(bolgeSayisi, 8)] : nil }
+        case .sonsuz: return Bolge.allCases[(bolge.sira + 1) % 9]; case .gunluk: return nil; case .avcilar: return biten < 10 ? Bolge.allCases[min(biten, 8)] : nil }
     }
     func sonrakiBolge() {
         guard case .bolge(let z) = evre, let s = z.sonraki else { return }
@@ -186,7 +189,7 @@ final class Oyun {
         bolgeSayisi += 1; let oran = bolgeHasar / o.enCan, y = oran < 0.45 ? 3 : oran < 1.1 ? 2 : 1
         let odul = Int(Double(60 + kademe * 35 + y * 20) * g.altin); altin += odul
         if ayar.mod == .sefer { bolgeler[bolge.rawValue] = max(bolgeler[bolge.rawValue] ?? 0, y) }
-        let s = sonraki(), z = BolgeOzeti(bolge: bolge, yildiz: y, altin: altin - bolgeBas.altin, puan: puan - bolgeBas.puan, oldur: (say["oldur"] ?? 0) - bolgeBas.oldur, enKombo: enKombo, sure: Int(zaman - bolgeBas.zaman), sonraki: s)
+        let s = sonraki(bolgeSayisi), z = BolgeOzeti(bolge: bolge, yildiz: y, altin: altin - bolgeBas.altin, puan: puan - bolgeBas.puan, oldur: (say["oldur"] ?? 0) - bolgeBas.oldur, enKombo: enKombo, sure: Int(zaman - bolgeBas.zaman), sonraki: s)
         if s == nil { kazandi = true; olay(.ses(.kazandi)); evre = .bitti; return }
         if ayar.mod == .sefer { olay(.ses(.kazandi)); evre = .bolge(z) }
         else { evre = .bolge(z); sonrakiBolge(); if ayar.mod == .avcilar { bekleyenKart += 3 } }

@@ -1,11 +1,13 @@
 import Foundation
 // Bot koşuları: motor çökmüyor mu, denge doğru mu. Kullanım: test [bot becerisi 0-1] [koşu]
+var gecis = 0 // önceden hazırlanan bölgenin doğru çıktığı geçiş sayısı
 func kos(_ a: KosuAyari, _ b: Double, _ tohum: UInt64, enUzun: Double = 3600) -> (Oyun, [String]) {
     var a = a; a.tohum = tohum; let o = Oyun(a), bot = Bot(o, b, tohum &+ 9); var satir: [String] = [], enCokMermi = 0, enUzunDalga = 0.0
     while o.zaman < enUzun {
         if case .bitti = o.evre { break }
         if case .bolge(let z) = o.evre { satir.append("\(z.bolge.rawValue):\(z.yildiz)★ \(z.sure)sn sv\(o.seviye) can\(Int(o.o.can)) \(z.altin)a"); o.sonrakiBolge() }
-        bot.adim(); o.adim(1 / 60.0); o.olaylar.removeAll(keepingCapacity: true); o.silinen.removeAll(keepingCapacity: true)
+        let n = o.bolgeSayisi, g = o.gelecekBolge; bot.adim(); o.adim(1 / 60.0)
+        if o.bolgeSayisi != n { if case .bolge(let z) = o.evre { precondition(z.sonraki == g, "gelecek bölge") } else if case .bitti = o.evre {} else { precondition(o.bolge == g, "gelecek bölge") }; gecis += 1 }; o.olaylar.removeAll(keepingCapacity: true); o.silinen.removeAll(keepingCapacity: true)
         enCokMermi = max(enCokMermi, o.dmermiler.count); if o.dev == nil { enUzunDalga = max(enUzunDalga, o.dalgaZaman) }
         precondition(o.o.konum.x.isFinite && o.o.can.isFinite && o.o.konum.x >= 0 && o.o.konum.x <= 375, "oyuncu bozuk")
         precondition(o.dusmanlar.count < 200 && o.dmermiler.count <= 150, "taşma")
@@ -15,7 +17,7 @@ func kos(_ a: KosuAyari, _ b: Double, _ tohum: UInt64, enUzun: Double = 3600) ->
 let A = CommandLine.arguments, kip = A.count > 1 ? A[1] : "denge"
 if kip == "sefer" { var a = KosuAyari(); a.acikSilahlar = Silah.allCases; if A.count > 3 { a.bolge = Bolge.allCases[Int(A[3])!] }; for s in 1...3 { print("—", s); kos(a, Double(A[2])!, UInt64(s)).1.forEach { print("  ", $0) } } }
 if kip == "modlar" { // her kip × zorluk × bölge × gemi: çökme ve taşma denetimi
-    var n = 0; for m in Mod.allCases { for z in Zorluk.allCases { for (i, b) in Bolge.allCases.enumerated() { var a = KosuAyari(); a.mod = m; a.zorluk = z; a.bolge = b; a.gemi = Gemi.allCases[(i + n) % 9]; a.silah = a.gemi.silah; a.acikSilahlar = Silah.allCases; a.atolye = ["govde": 10, "zirh": 10, "namlu": 6]; if m == .gunluk { a.kural = Kural.allCases[i % Kural.allCases.count] }; let (o, s) = kos(a, 0.8, UInt64(n + 1), enUzun: 420); n += 1; if i % 4 == 0 { print(m, z, b, s.last!.prefix(70)); _ = o } } } }; print("MODLAR GECTI", n) }
+    var n = 0; for m in Mod.allCases { for z in Zorluk.allCases { for (i, b) in Bolge.allCases.enumerated() { var a = KosuAyari(); a.mod = m; a.zorluk = z; a.bolge = b; a.gemi = Gemi.allCases[(i + n) % 9]; a.silah = a.gemi.silah; a.acikSilahlar = Silah.allCases; a.atolye = ["govde": 10, "zirh": 10, "namlu": 6]; if m == .gunluk { a.kural = Kural.allCases[i % Kural.allCases.count] }; let (o, s) = kos(a, 0.8, UInt64(n + 1), enUzun: 420); n += 1; if i % 4 == 0 { print(m, z, b, s.last!.prefix(70)); _ = o } } } }; print("MODLAR GECTI", n, "geçiş", gecis) }
 if kip == "kayit" {
     var p = Profil(); p.altin = 777; p.gorevDoldur(); p.gemiler = [.sahin, .kor]; p.gemi = .kor; p.atolye = ["namlu": 3]; let q = Profil.coz(p.veri)!; precondition(q.altin == 777 && q.gemi == .kor && q.atolye["namlu"] == 3, "profil")
     precondition(Profil.coz(Data("{\"altin\": 5}".utf8))?.altin == 5, "eksik alanlı kayıt"); precondition(Profil.coz(Data("bozuk".utf8)) == nil, "bozuk kayıt")

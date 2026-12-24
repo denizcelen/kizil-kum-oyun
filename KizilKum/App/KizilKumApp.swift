@@ -28,7 +28,7 @@ struct Kok: View {
             let u = g.safeAreaInsets, en = g.size.width + u.leading + u.trailing, boy = g.size.height + u.top + u.bottom, k = Ekran.en / max(en, 1)
             ZStack {
                 Color.black
-                if depo.sayfa == .oyun, let o = depo.oyun { OyunGor(oyun: o, ust: u.top * k, alt: u.bottom * k).id(ObjectIdentifier(o)); OyunPencereleri().padding(.top, u.top).padding(.bottom, u.bottom) }
+                if depo.sayfa == .oyun, let o = depo.oyun { OyunGor(oyun: o, ust: u.top * k, alt: u.bottom * k, pencere: depo.pencere, kartNo: depo.kartNo).id(ObjectIdentifier(o)); OyunPencereleri().padding(.top, u.top).padding(.bottom, u.bottom) }
                 else { MenuKok().padding(.top, u.top).padding(.bottom, u.bottom) }
             }
             .frame(width: en, height: boy).ignoresSafeArea()
@@ -39,7 +39,7 @@ struct Kok: View {
 
 /// SpriteKit görünümü
 struct OyunGor: UIViewRepresentable {
-    let oyun: Oyun, ust: Double, alt: Double
+    let oyun: Oyun, ust: Double, alt: Double, pencere: Depo.Pencere, kartNo: Int
     @Environment(Depo.self) private var depo
     func makeUIView(context: Context) -> SKView {
         let v = SKView(); v.ignoresSiblingOrder = true; v.preferredFramesPerSecond = 60; v.isAsynchronous = true; v.backgroundColor = .black
@@ -52,5 +52,5 @@ struct OyunGor: UIViewRepresentable {
         #endif
         return v
     }
-    func updateUIView(_ v: SKView, context: Context) {}
+    func updateUIView(_ v: SKView, context: Context) { (v.scene as? Sahne)?.uyandir() }
 }

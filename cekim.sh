@@ -18,4 +18,9 @@ BEKLE=11 cek 24-ust-uste-kart -zengin -kosu 0 -pencere ustuste
 BEKLE=14 cek 40-sonsuz-kapanmadan -zengin -mod sonsuz -kosu 0 -dalga 3 -bot; BEKLE=4 cek 41-ana-devam -zengin -seciliMod sonsuz; BEKLE=3 cek 42-sonsuz-devam -zengin -devam -bot
 # İlk dalgadan önce arkaya at, sonra öldür: açılışta kart ekranı gelmemeli (arkaya geçiş kaydı çalışmazsa gelir)
 BEKLE=3 cek 43-arkaya-atmadan -zengin -kosu 1 -dalga 3 -pencere hemen; xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 3; BEKLE=3 cek 44-arkadan-devam -zengin -devam
+# Çizim durmuşken arkaya at, geri dön: duraklat ekranı ve arkasındaki oyun görünmeli
+BEKLE=6 cek 45-durmadan-once -zengin -kosu 1 -pencere duraklat; xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 3; xcrun simctl launch "$SIM" $B > /dev/null; sleep 3; xcrun simctl io "$SIM" screenshot cikti/46-arkadan-donus.png > /dev/null 2>&1
+# Bölge geçişi ölçümü: önceden hazırlık kapalı (-eski) ve açık
+olc() { local d f; d=$(xcrun simctl get_app_container "$SIM" $B data); f="$d/Documents/olcum.txt"; rm -f "$f"; BEKLE=44 cek "$1" -zengin -kosu 0 -bot -silahlar gunes:4,fuze:3 "${@:2}"; for _ in $(seq 15); do [ -s "$f" ] && break; sleep 1; done; cat "$f" || echo "ÖLÇÜM YOK"; }
+olc 50-olcum-once -olcum -eski; olc 51-olcum-sonra -olcum
 cek 30-kayit-duruyor

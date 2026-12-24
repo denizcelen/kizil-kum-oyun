@@ -30,7 +30,10 @@ final class Gorsel: @unchecked Sendable {
         guard let g = dosya(ad), let c = g.cropping(to: CGRect(x: g.width / n * i, y: 0, width: g.width / n, height: g.height)) else { return nil }
         let v = UIImage(cgImage: c, scale: 2, orientation: .up); kilit.lock(); resimler[k] = v; kilit.unlock(); return v
     }
-    func bosalt(_ on: String) { kilit.lock(); dokular = dokular.filter { !$0.key.hasPrefix(on) }; kilit.unlock() }
+    /// Verilenlerin dışındaki zeminleri bellekten atar
+    func zeminTut(_ l: [Bolge]) { let ad = Set(l.map { "z_" + $0.rawValue }); kilit.lock(); dokular = dokular.filter { !$0.key.hasPrefix("z_") || ad.contains($0.key) }; kilit.unlock() }
+    /// Arka planda çağrılır: resmi açar ve ekran kartına yollar
+    func zeminHazirla(_ b: Bolge) { if let g = al("z_" + b.rawValue) { SKTexture.preload(g.kareler) {} } }
     /// Açılışta: ilk karşılaşmada takılma olmasın (boss ve zemin sırası gelince)
     func hazirla() { let l = tablo.keys.filter { a in !["b_", "z_", "si_", "k_"].contains { a.hasPrefix($0) } }.sorted().compactMap { al($0)?.kareler.first }; SKTexture.preload(l) {} }
 }
