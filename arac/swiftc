@@ -1,0 +1,4 @@
+#!/bin/bash
+# Bu makinede Swift: derleyici /opt/sw içinde (Ubuntu resolute). Kullanım: arac/swiftc <swiftc argümanları>
+S="-swift-version 5"; [ "$1" = -frontend ] && S=""
+exec chroot /opt/sw /bin/bash -c 'cd "$0" && S="$1" && shift && if [ -z "$S" ]; then exec swiftc "$@"; else exec swiftc $S "$@"; fi' "$PWD" "$S" "$@"

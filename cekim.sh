@@ -1,0 +1,16 @@
+BEKLE=9 cek 00-ilk-acilis; BEKLE=9 cek 0a-ilk-oyun -kosu 0 -bot; BEKLE=6 cek 0b-bos-hangar -sayfa hangar
+BEKLE=9 cek 01-ana -zengin
+cek 02-sefer -zengin -sayfa sefer; cek 03-hangar -zengin -sayfa hangar; cek 04-atolye -zengin -sayfa atolye; cek 05-gorevler -zengin -sayfa gorevler; cek 06-defter -zengin -sayfa defter; cek 07-ayarlar -zengin -sayfa ayarlar
+BEKLE=16 cek 10-kumul -zengin -kosu 0 -dalga 2 -bot -fps -silahlar gunes:4,fuze:3
+BEKLE=28 cek 11-kanyon-sonu -zengin -kosu 1 -dalga 8 -bot -fps -silahlar gunes:6,hilal:4,simsek:4
+BEKLE=16 cek 12-harabe -zengin -kosu 4 -dalga 5 -bot -fps -silahlar serap:7,testere:6,cam:5,ayaz:5
+BEKLE=16 cek 13-firtina -zengin -kosu 8 -dalga 8 -bot -fps -silahlar gunes:10,alev:10,hortum:10,fuze:10,simsek:10
+BEKLE=9 cek 14-vaha -zengin -kosu 2 -dalga 4 -bot -silahlar gunes:2
+BEKLE=9 cek 15-kemik-dev -zengin -kosu 3 -dalga 8 -bot -silahlar cam:4,gunes:3
+BEKLE=9 cek 16-gece -zengin -kosu 6 -dalga 5 -bot -silahlar ayaz:4
+BEKLE=9 cek 17-cam-dev -zengin -kosu 7 -dalga 8 -bot -silahlar hilal:5,simsek:4
+BEKLE=9 cek 18-kanyon -zengin -kosu 1 -dalga 4 -bot -silahlar sacma:3
+BEKLE=7 cek 19-kanyon-dev -zengin -kosu 1 -dalga 8 -bot -silahlar gunes:3
+BEKLE=7 cek 1a-tanri -zengin -kosu 8 -dalga 8 -bot -silahlar mizrak:4
+BEKLE=5 cek 20-kart -zengin -kosu 2 -pencere kart; BEKLE=6 cek 21-bolge -zengin -kosu 1 -pencere bolge; BEKLE=5 cek 22-duraklat -zengin -kosu 1 -pencere duraklat; BEKLE=7 cek 23-sonuc -zengin -kosu 1 -pencere sonuc
+cek 30-kayit-duruyor

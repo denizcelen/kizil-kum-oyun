@@ -1,0 +1,155 @@
+d_tilki 36 36
+r 15.0
+d_cingirak 32 44
+r 16.0
+d_akbaba 52 33
+r 18.0
+d_sirtlan 31 37
+r 16.0
+d_kirpi 31 32
+r 15.0
+d_kaktus 38 45
+r 18.0
+d_varan 37 50
+r 18.0
+d_tatu 30 36
+r 16.0
+d_kobra 38 44
+r 18.0
+d_devekusu 34 50
+r 18.0
+d_yarasa 32 21
+r 12.0
+d_vatoz 48 39
+r 20.0
+d_mumya 41 49
+r 18.0
+d_iskelet 43 50
+r 19.0
+d_golem 54 54
+r 23.0
+d_golemcik 30 29
+r 13.0
+d_cin 52 50
+r 18.0
+d_testi 43 49
+r 19.0
+d_sfenks 47 49
+r 22.0
+d_camgoz 35 34
+r 16.0
+d_kurt 40 52
+r 19.0
+d_yengec 52 39
+r 21.0
+d_semender 39 55
+r 18.0
+d_ruh 52 48
+r 17.0
+b_ejder 269 191
+n BossNokta(carp: [(a.V(x: 0.0, y: -12.88), 36.800000000000004), (a.V(x: 0.0, y: 33.120000000000005), 27.6), (a.V(x: 66.24000000000001, y: -23.92), 29.44), (a.V(x: 75.44, y: 27.6), 25.76), (a.V(x: -77.28, y: 18.400000000000002), 29.44)], agiz: [a.V(x: 0.0, y: 60.720000000000006)])
+b_kanat 260 185
+n BossNokta(carp: [(a.V(x: 0.0, y: -7.6), 28.5), (a.V(x: 0.0, y: 41.8), 26.599999999999998), (a.V(x: -49.4, y: -19.0), 26.599999999999998), (a.V(x: 49.4, y: -19.0), 26.599999999999998), (a.V(x: -89.3, y: -36.1), 23.75), (a.V(x: 89.3, y: -36.1), 23.75)], agiz: [a.V(x: 0.0, y: 74.1), a.V(x: -72.2, y: 11.399999999999999), a.V(x: 72.2, y: 11.399999999999999)])
+b_uckobra 252 197
+n BossNokta(carp: [(a.V(x: 0.0, y: -48.0), 36.0), (a.V(x: -82.0, y: -22.0), 30.0), (a.V(x: 82.0, y: -22.0), 30.0), (a.V(x: 0.0, y: 22.0), 30.0), (a.V(x: -46.0, y: 56.0), 32.0), (a.V(x: 46.0, y: 56.0), 32.0)], agiz: [a.V(x: 0.0, y: -32.0), a.V(x: -83.0, y: -8.0), a.V(x: 83.0, y: -8.0)])
+b_mamut 250 198
+n BossNokta(carp: [(a.V(x: 0.0, y: -58.0), 38.0), (a.V(x: 0.0, y: -6.0), 44.0), (a.V(x: 0.0, y: 50.0), 26.0), (a.V(x: -74.0, y: 22.0), 32.0), (a.V(x: 74.0, y: 22.0), 32.0)], agiz: [a.V(x: 0.0, y: 64.0), a.V(x: -26.0, y: -8.0), a.V(x: 26.0, y: -8.0)])
+b_firavun 254 202
+n BossNokta(carp: [(a.V(x: 0.0, y: -36.1), 39.9), (a.V(x: 0.0, y: 24.7), 39.9), (a.V(x: 0.0, y: 62.699999999999996), 30.4), (a.V(x: -57.0, y: 5.699999999999999), 22.799999999999997), (a.V(x: 57.0, y: 5.699999999999999), 22.799999999999997)], agiz: [a.V(x: 0.0, y: -7.6), a.V(x: -67.45, y: -43.699999999999996), a.V(x: 67.45, y: -43.699999999999996)])
+b_kale 272 201
+n BossNokta(carp: [(a.V(x: 0.0, y: 26.0), 46.0), (a.V(x: -46.0, y: 26.0), 32.0), (a.V(x: 46.0, y: 26.0), 32.0), (a.V(x: 0.0, y: -40.0), 30.0), (a.V(x: -104.0, y: 58.0), 28.0), (a.V(x: 104.0, y: 58.0), 28.0)], agiz: [a.V(x: 0.0, y: 70.0), a.V(x: -94.0, y: 88.0), a.V(x: 94.0, y: 88.0)])
+b_aykurdu 234 198
+n BossNokta(carp: [(a.V(x: 0.0, y: 22.0), 44.0), (a.V(x: -42.0, y: -6.0), 32.0), (a.V(x: 42.0, y: -6.0), 32.0), (a.V(x: 0.0, y: -34.0), 38.0), (a.V(x: -62.0, y: 66.0), 20.0), (a.V(x: 62.0, y: 66.0), 20.0)], agiz: [a.V(x: 0.0, y: 60.0), a.V(x: -64.0, y: 84.0), a.V(x: 64.0, y: 84.0)])
+b_obsidyen 264 207
+n BossNokta(carp: [(a.V(x: 0.0, y: -14.0), 42.0), (a.V(x: -62.0, y: -40.0), 34.0), (a.V(x: 62.0, y: -40.0), 34.0), (a.V(x: 0.0, y: -64.0), 24.0), (a.V(x: 0.0, y: 44.0), 24.0), (a.V(x: -98.0, y: 46.0), 28.0), (a.V(x: 98.0, y: 46.0), 28.0)], agiz: [a.V(x: 0.0, y: -4.0), a.V(x: -98.0, y: 74.0), a.V(x: 98.0, y: 74.0), a.V(x: 0.0, y: -44.0)])
+b_tanri 295 235
+n BossNokta(carp: [(a.V(x: 0.0, y: -28.0), 52.0), (a.V(x: 0.0, y: 26.0), 46.0), (a.V(x: -40.0, y: 4.0), 34.0), (a.V(x: 40.0, y: 4.0), 34.0), (a.V(x: 0.0, y: 72.0), 26.0), (a.V(x: -108.0, y: 46.0), 32.0), (a.V(x: 108.0, y: 46.0), 32.0)], agiz: [a.V(x: 0.0, y: 48.0), a.V(x: -108.0, y: 88.0), a.V(x: 108.0, y: 88.0), a.V(x: 0.0, y: -64.0)])
+b_serap 169 168
+n BossNokta(carp: [(a.V(x: 0.0, y: 0.0), 58.0)], agiz: [a.V(x: -34.0, y: 30.0), a.V(x: 34.0, y: 30.0)])
+g_sahin 57 56
+g_engerek 51 60
+g_tosbaga 52 64
+g_ceylan 50 68
+g_firuze 51 59
+g_kor 60 61
+g_hayalet 64 61
+g_vaha 50 60
+g_gunes 59 61
+y_cevher1 21 23
+y_cevher2 25 30
+y_cevher3 36 36
+y_altin 15 15
+y_hurma 26 26
+y_matara 38 38
+y_miknatis 38 40
+y_bomba 38 41
+y_kalkan 38 38
+y_sandik 70 70
+dm_kum 38 38
+dm_diken 32 39
+dm_zehir 35 39
+dm_kor 37 40
+dm_buz 34 40
+dm_kemik 34 39
+dm_simsek 34 40
+dm_sargi 38 38
+t_goktasi 46 65
+te_goktasi 59 59
+t_mayin 34 32
+te_mayin 52 52
+t_cit 37 71
+t_sahte 51 45
+te_sahte 56 61
+t_girdap 130 130
+t_hortum 88 99
+t_ayaz 118 118
+t_kaya 70 70
+t_gayzer 64 52
+te_gayzer 52 169
+t_zehir 118 118
+m_gunes 20 34
+m_gunes_2 29 42
+m_sacma 15 18
+m_sacma_2 20 24
+m_fuze 16 35
+m_fuze_2 20 45
+m_simsek 25 25
+m_simsek_2 28 28
+m_alev 32 32
+m_alev_2 41 41
+m_hilal 46 31
+m_hilal_2 55 37
+m_testere 37 38
+m_testere_2 45 45
+m_cam 27 27
+m_cam_2 40 40
+m_ayaz 19 25
+m_ayaz_2 30 29
+m_zehir 22 27
+m_zehir_2 29 36
+m_serap 23 66
+m_serap_2 30 66
+m_hortum 54 54
+m_hortum_2 70 70
+m_sahin 30 23
+m_sahin_2 38 30
+m_mizrak 27 62
+m_mizrak_2 34 79
+e_parlama 66 66
+e_halka 64 64
+e_kivilcim 6 16
+e_duman 31 32
+e_toz 24 22
+e_parilti 22 22
+e_buzKirik 9 12
+e_damla 7 9
+e_kemikParca 8 13
+e_tasParca 11 11
+e_cam 10 12
+e_kalkan 76 76
+e_golge 48 19
+e_uyari 35 33
+e_hedef 59 59
+e_yildirimUc 18 18
+e_alevParca 14 19
+e_kum 6 6

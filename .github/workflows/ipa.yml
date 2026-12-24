@@ -1,0 +1,23 @@
+name: IPA
+# Yalnız oyun kodu/görseli değişince çalışır: Mac dakikası ücretsiz kotada 10 katı sayılır. Ara kayıtta [skip ci].
+on:
+  push:
+    branches: [main]
+    paths: ['KizilKum/**', 'KizilKum.xcodeproj/**', 'derle.sh', 'cekim.sh', '.github/workflows/ipa.yml']
+concurrency: { group: ipa, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 20
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Derle
+        run: bash derle.sh
+      - name: Sonucu bırak
+        if: always()
+        run: |
+          find cikti -type f -empty -delete
+          gh release view kizilkum-son >/dev/null 2>&1 || gh release create kizilkum-son --prerelease --title "Kızıl Kum (son derleme)" --notes "Otomatik derleme"
+          gh release upload kizilkum-son cikti/* --clobber

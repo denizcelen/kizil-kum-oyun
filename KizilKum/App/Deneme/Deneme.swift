@@ -1,0 +1,26 @@
+#if targetEnvironment(simulator)
+import SwiftUI
+
+/// Yalnız benzetimde: ekran görüntüsü için uygulamayı istenen duruma getirir (telefona giden pakette yoktur).
+/// -sayfa hangar | -koku 3 (bölge) -dalga 5 -bot | -pencere kart | -zengin
+@MainActor enum Deneme {
+    static func arg(_ a: String) -> String? { let l = CommandLine.arguments; return l.firstIndex(of: a).flatMap { $0 + 1 < l.count ? l[$0 + 1] : nil } }
+    static func kur(_ d: Depo) {
+        if CommandLine.arguments.contains("-zengin") {
+            var p = Profil(); p.altin = 2480; p.rutbeXp = 9000; p.gemiler = [.sahin, .engerek, .tosbaga, .firuze]; p.gemi = .firuze; p.egitimBitti = true
+            for b in Bolge.allCases.prefix(5) { p.yildiz["\(b.rawValue).1"] = 1 + b.sira % 3; p.say["b.\(b.boss.rawValue)"] = 2 }
+            for x in Dusman.allCases.prefix(17) { p.say["d.\(x.rawValue)"] = 30 + x.sira * 7 }; p.say["oldur"] = 1240; p.say["boss"] = 7; p.atolye = ["govde": 3, "namlu": 4, "cekim": 2]; p.ustalik = ["gunes": 2]; p.rekor = ["sefer": 84210, "sonsuz": 51200]; p.gorevDoldur(); p.gorevler[0].ilerleme = p.gorevler[0].hedef / 2; d.p = p
+        }
+        if let s = arg("-sayfa") { d.sayfa = ["sefer": .sefer, "hangar": .hangar, "atolye": .atolye, "gorevler": .gorevler, "defter": .defter, "ayarlar": .ayarlar][s] ?? .ana }
+        if let k = arg("-kosu"), let n = Int(k) {
+            d.basla(.sefer, bolge: Bolge.allCases[n]); if let o = d.oyun { while case .kart(let l) = o.evre { o.kartSec(l.count - 1) }
+                if let s = arg("-silahlar") { o.silahlar = s.split(separator: ",").compactMap { let y = $0.split(separator: ":"); return Silah(rawValue: String(y[0])).map { ($0, Int(y[1]) ?? 1) } } }
+                if let w = arg("-dalga"), let w = Int(w) { o.dalga = w - 1 }; o.o.can = o.o.enCan }
+        }
+        if arg("-pencere") == "kart" { d.kartlar = [KartSecenek(tur: .silah(.gunes), seviye: 10), KartSecenek(tur: .silah(.simsek), seviye: 1), KartSecenek(tur: .pasif(.kritik), seviye: 2)]; Task { try? await Task.sleep(for: .seconds(2)); d.oyun?.evre = .kart(d.kartlar) } }
+        if arg("-pencere") == "bolge" { Task { try? await Task.sleep(for: .seconds(2)); d.oyun?.evre = .bolge(BolgeOzeti(bolge: .kanyon, yildiz: 3, altin: 312, puan: 18450, oldur: 143, enKombo: 61, sure: 168, sonraki: .vaha)) } }
+        if arg("-pencere") == "duraklat" { Task { try? await Task.sleep(for: .seconds(2)); d.duraklat() } }
+        if arg("-pencere") == "sonuc" { Task { try? await Task.sleep(for: .seconds(2)); d.birak() } }
+    }
+}
+#endif
