@@ -20,7 +20,7 @@ def gam(v, *r): """0..1 → renk geçişi"""; q = np.linspace(0, 1, len(r)); C =
 def don(n, a, eks): c, s = np.cos(a), np.sin(a); M = {'x': [[1, 0, 0], [0, c, -s], [0, s, c]], 'y': [[c, 0, s], [0, 1, 0], [-s, 0, c]], 'z': [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[eks]; return n @ np.array(M).T
 def yuzlu(k, N, d):
     """Dışbükey kesme cisim (taş, kristal, diken): yüz normalleri N, uzaklıkları d → maske, yüz no, normal, yüz kenarına uzaklık"""
-    on, ar = N[:, 2] > .02, N[:, 2] < -.02; f = lambda i: (d[i]-N[i, 0]*k.x-N[i, 1]*k.y)/N[i, 2]
+    N = np.where(np.abs(N) < 1e-3, 1e-3, N); on, ar = N[:, 2] > 0, N[:, 2] < 0; f = lambda i: (d[i]-N[i, 0]*k.x-N[i, 1]*k.y)/N[i, 2]
     F = np.stack([f(i) for i in np.where(on)[0]]); A = np.stack([f(i) for i in np.where(ar)[0]]); o = np.argsort(F, 0); z = np.take_along_axis(F, o[:1], 0)[0]; z2 = np.take_along_axis(F, o[1:2], 0)[0]
     m = z > A.max(0); return m, np.where(on)[0][o[0]], N[on][o[0]], z2-z
 def isikla(n, puruz=.35): L = n @ ISIK; H = ISIK+[0, 0, 1]; H = H/np.linalg.norm(H); return np.clip(L, 0, 1), np.clip(n @ H, 0, 1)**(2/puruz**2)
@@ -65,13 +65,14 @@ def uzun(n, r, uc, dip, bas=0):
     a = np.arange(n)/n*6.2832+bas; N, d = [], []
     for u, s in ((uc, 1), (dip, -1)): q = np.hypot(u, r); N += [(np.cos(b)*u/q, s*r/q, np.sin(b)*u/q) for b in a]; d += [r*u/q]*n
     return np.array(N), np.array(d)
-def buz(f):  # kesme buz kıymığı, kırağı izi
-    k = Kare(28, 40, 16); hale(k, 0x3078FF, 11, .36, 0, -2); T = kuyruk(k, f, 34, 5.8, 17, .6); k.koy(gam(T, 0x3A60D0, 0x90D0FF, 0xF4FFFF), T*.6); taneler(k, f, 19, 8, 32, 5.5, (0xFFFFFF, 0xB8ECFF), (.35, .8)); M = np.zeros(k.x.shape, bool); Q = []
-    for (x0, y0, eg, r, u, dp, o) in ((-4.2, -5, .42, 2.5, 7, 6, .7), (4.4, -6, -.5, 2.3, 6, 6, .4), (0, -1, 0, 5.4, 13.5, 13, .3)):
-        N, d = uzun(6, r, u, dp, o); N = don(N, eg, 'z'); d = d+N[:, 0]*x0+N[:, 1]*y0; q = yuzlu(k, N, d); Q.append(q); M |= q[0]
-    cizgi(k, M, 1.15); p = np.array([.06, -.05, .1, -.08, .04, 0.])
-    for m, no, n, ke in Q: L, P = isikla(n, .5); g = np.clip(.26+.66*L+p[no % 6]+.12*sm(k.y, -8, 12), 0, 1); k.koy(gam(g, 0x2440A8, 0x3E8CF0, 0xA4E4FF, 0xFFFFFF), m*1.); k.koy(np.ones(3), m*sm(.75-ke, 0, .6)*.8); R = m*sm(.95-edt(m)/K, 0, .9); k.koy(hx(0xD8FAFF), R*.7)
-    par = .5+.5*np.sin(f); a, b = np.abs(k.x+1.6), np.abs(k.y+3); k.koy(np.ones(3), sm(np.clip(1-(a**.5+b**.5)**2/(4+5*par), 0, 1), .02, .3)*.95); return k
+def buz(f):  # yuvarlanan dikenli dolu tanesi, kırağı izi (mavi cevhere benzemesin: toplanan şey sivri dikenli olmaz)
+    k = Kare(34, 40, 14); hale(k, 0x3078FF, 13, .30, 0, -2); T = kuyruk(k, f, 34, 7.0, 17, .6, .9); k.koy(gam(T, 0x3A60D0, 0xA0D8FF, 0xFFFFFF), T*.75); taneler(k, f, 19, 9, 32, 6.5, (0xFFFFFF, 0xD0F0FF), (.35, .8))
+    z = np.random.default_rng(6); n = 13; i = np.arange(n)+.5; q = 1-2*i/n; a = i*2.39996; r = np.sqrt(1-q*q); Y = don(don(np.c_[r*np.cos(a), r*np.sin(a), q]+z.normal(0, .10, (n, 3)), .4, 'y'), -f, 'x'); Y /= np.linalg.norm(Y, axis=1)[:, None]; boy = z.uniform(9.0, 12.2, n); Q = []
+    for y, b, o in zip(Y, boy, range(n)):
+        e = np.cross(y, [.31, .2, .93]); e /= np.linalg.norm(e); N, d = uzun(4, 2.5, b, 3, .3*o); N = N[:, :1]*e+N[:, 1:2]*y+N[:, 2:]*np.cross(e, y); Q.append((y[2], yuzlu(k, N, d)))
+    N, d = tas(9, 18); Q.append((.12, yuzlu(k, don(N, -f, 'x'), d*5.9))); Q.sort(key=lambda x: x[0]); M = np.any([x[1][0] for x in Q], 0); cizgi(k, M, 1.25)
+    for zz, (m, no, n_, ke) in Q: L, P = isikla(n_, .5); g = np.clip(.10+.62*L+.24*zz, 0, 1); k.koy(gam(g, 0x3C4C98, 0x7CA4E0, 0xCDE8FF, 0xFFFFFF), m*1.); k.koy(np.ones(3), m*sm(.55-ke, 0, .5)*.6)
+    k.koy(hx(0xF4FCFF), M*sm(.8-edt(M)/K, 0, .8)*.55); return k
 def diken(f):  # kaktüs dikeni: kemik rengi uç, koyu dip, ince hava izi
     k = Kare(18, 34, 18); v = np.clip(-k.y/30, 0, 1); T = np.clip(1.1-np.abs(k.x+.5*np.sin(k.y*.5+f)*v)/(3.0*(1-v)+.02), 0, 1)*(k.y < 0)*(1-v)*(.75+.25*np.sin(k.y*.7+f)); k.koy(gam(T, 0xC04878, 0xFFC0A0, 0xFFFFFF), T*.55)
     N, d = uzun(5, 3.5, 16, 10, .35+0*f); N = don(N, .0, 'y'); y0 = -1.5; d = d+N[:, 1]*y0; q = yuzlu(k, N, d); m, no, n, ke = q; M = m.copy(); yan = []
@@ -108,7 +109,7 @@ def sargi(f):  # çözülen mumya sargısı: içinden lanet ışığı sızan yu
     for j, (a, o) in enumerate(((.5, -4.4), (-.35, -1.0), (.75, 2.2), (-.6, 4.9), (1.35, .4))):
         q = -np.sin(a)*k.x+np.cos(a)*k.y-o+.10*(np.cos(a)*k.x+np.sin(a)*k.y)**2*(.35 if j % 2 else -.35); w = 1.75; b = m & (np.abs(q) < w); go = m & (np.abs(q-.5) < w+.5); k.koy(KOYU, go*.45); g = np.clip(.24+.74*L-.10*q/w+.05*np.sin((k.x*np.cos(a)+k.y*np.sin(a))*5), 0, 1); k.koy(gam(g, 0x7A4650, 0xD0A070, 0xFFEFC4, 0xFFFFF4), b*1.); k.koy(hx(0x8A5A48), b*sm(.28-np.abs(np.abs(q)-w+.5), 0, .25)*.5)
     k.koy(hx(0xF4C8FF), m*sm(1.0-edt(m)/K, 0, .9)*.45); return k
-AD = {'kum': (kum, 8), 'diken': (diken, 3), 'zehir': (zehir, 6), 'kor': (kor, 8), 'buz': (buz, 4), 'kemik': (kemik, 4), 'simsek': (simsek, 6), 'sargi': (sargi, 6)}
+AD = {'kum': (kum, 8), 'diken': (diken, 3), 'zehir': (zehir, 6), 'kor': (kor, 8), 'buz': (buz, 8), 'kemik': (kemik, 4), 'simsek': (simsek, 6), 'sargi': (sargi, 6)}
 if __name__ == '__main__':
     for ad in sys.argv[1:] or AD:
         fn, n = AD[ad]; L = [fn(6.2832*i/n) for i in range(n)]; k = L[0]; im = np.concatenate([(np.clip(x.son(), 0, 1)*255+.5).astype('u1') for x in L], 1); Image.fromarray(im).save(f'{S}dm_{ad}.png'); json.dump(dict(kare=n, w=k.w*2, h=k.h*2, pt=[k.w, k.h], capa=round(1-k.ust/k.h, 3)), open(f'{S}dm_{ad}.json', 'w')); print(ad, n, k.w, k.h)
