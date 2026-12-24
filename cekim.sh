@@ -20,7 +20,7 @@ film() { xcrun simctl terminate "$SIM" $B 2>/dev/null; xcrun simctl launch "$SIM
 film 60-vurus-kumul 9 4 -zengin -kosu 0 -dalga 7 -bot -fps -silahlar gunes:2
 BEKLE=5 cek 20-kart -zengin -kosu 2 -pencere kart; BEKLE=6 cek 21-bolge -zengin -kosu 1 -pencere bolge; BEKLE=5 cek 22-duraklat -zengin -kosu 1 -pencere duraklat; BEKLE=7 cek 23-sonuc -zengin -kosu 1 -pencere sonuc
 # Katman ve mühür: sefer (açık/kapalı), hangar, defter, görevler, ana, sonuç; dört iz ve altın işleme oyunda
-cek 70-katman-sefer -zengin -katman 3 -sayfa sefer; cek 71-katman-kapali -zengin -katman -1 -sayfa sefer; cek 72-katman-hangar -zengin -katman 10 -iz cam -sayfa hangar; cek 73-katman-defter -zengin -katman 3 -sayfa defter -sekme 3; cek 74-katman-gorev -zengin -katman 3 -sayfa gorevler; BEKLE=5 cek 75-katman-ana -zengin -katman 10
+cek 7b-katman-sahin -zengin -katman 10 -gemi sahin -sayfa hangar; cek 70-katman-sefer -zengin -katman 3 -sayfa sefer; cek 71-katman-kapali -zengin -katman -1 -sayfa sefer; cek 72-katman-hangar -zengin -katman 10 -iz cam -sayfa hangar; cek 73-katman-defter -zengin -katman 3 -sayfa defter -sekme 3; cek 74-katman-gorev -zengin -katman 3 -sayfa gorevler; BEKLE=5 cek 75-katman-ana -zengin -katman 10
 BEKLE=11 cek 76-katman-sonuc -zengin -katman 1 -kosu 0 -pencere tamsefer
 BEKLE=9 cek 77-iz-halka -zengin -katman 9 -iz halka -kosu 0 -dalga 2 -bot -fps; BEKLE=9 cek 78-iz-yildiz -zengin -katman 9 -iz yildiz -kosu 2 -dalga 2 -bot -fps; BEKLE=9 cek 79-iz-cam-altin -zengin -katman 10 -iz cam -kosu 5 -dalga 2 -bot -fps; BEKLE=9 cek 7a-iz-kor-altin -zengin -katman 10 -iz kor -kosu 6 -dalga 2 -bot -fps
 BEKLE=11 cek 24-ust-uste-kart -zengin -kosu 0 -pencere ustuste

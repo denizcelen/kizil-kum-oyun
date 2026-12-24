@@ -87,7 +87,7 @@ struct ResimGor: View {
     @ViewBuilder private func basim(_ a: String, _ i: Int?) -> some View {
         if let g = Gorsel.ortak.resim(a, i) { 
             Image(uiImage: g).resizable().interpolation(.high).scaledToFit().colorMultiply(siluet ? Color(white: 0.1) : .white)
-                .background { if altin, !siluet, let y = Gorsel.ortak.resim(a, i, altin: true) { Image(uiImage: y).resizable().interpolation(.high).scaledToFit() } }
+                .background { if altin, !siluet, let y = Gorsel.ortak.altinResim(a) { Image(uiImage: y.resim).resizable().interpolation(.high).scaleEffect(x: y.buyut.width, y: y.buyut.height) } }
         }
     }
     private func tuval(_ t: Double) -> some View {

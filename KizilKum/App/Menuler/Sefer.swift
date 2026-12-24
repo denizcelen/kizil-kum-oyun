@@ -6,7 +6,7 @@ private func yolKay(_ i: Int, _ en: CGFloat) -> CGFloat { CGFloat(sin(Double(i) 
 struct SeferSayfa: View {
     @Environment(Depo.self) private var depo
     @State private var secili: Bolge?
-    private var simdiki: Bolge { secili ?? Bolge.allCases[min(depo.p.bitenBolge, Bolge.allCases.count - 1)] }
+    private var simdiki: Bolge { secili ?? (depo.p.zorluk == .cehennem && depo.p.katmanAcik > 0 ? .kumul : Bolge.allCases[min(depo.p.bitenBolge, Bolge.allCases.count - 1)]) } // katman ilk bölgeden başlar
     var body: some View {
         MSayfa(baslik: "Sefer") {
             VStack(spacing: 8) {
@@ -29,6 +29,7 @@ struct SeferSayfa: View {
             }
             .scrollIndicators(.hidden)
             .onAppear { r.scrollTo(simdiki, anchor: .center) }
+            .onChange(of: simdiki) { _, y in if secili == nil { withAnimation { r.scrollTo(y, anchor: .center) } } }
         }
         .background(MPano()).clipShape(KesikKose(kose: 14))
     }

@@ -96,8 +96,8 @@ final class ResimDugum: SKNode {
     }
     /// Katman 10 ödülü: gövdenin çevresinde altın çizgi
     func altinla(_ ad: String) {
-        guard let g = govde, kontur == nil, let a = Gorsel.ad(ad) else { return }; konturFilm = Gorsel.ortak.altinKareler(a); guard let t = konturFilm.first else { return }
-        let s = SKSpriteNode(texture: t, size: g.size); s.position = g.position; s.zPosition = -0.02; addChild(s); kontur = s; kare = -1
+        guard let g = govde, kontur == nil, let a = Gorsel.ad(ad) else { return }; guard let k = Gorsel.ortak.altinKareler(a), let t = k.kareler.first else { return }; konturFilm = k.kareler
+        let s = SKSpriteNode(texture: t, size: k.boy); s.position = g.position; s.zPosition = -0.02; addChild(s); kontur = s; kare = -1
     }
     func parla(_ a: Double) { parlak?.isHidden = a <= 0; parlak?.alpha = a }
     func boya(_ r: UIColor?, _ k: CGFloat) { if let g = govde { g.color = r ?? .white; g.colorBlendFactor = r == nil ? 0 : k * 0.85 }

@@ -13,7 +13,7 @@ import SwiftUI
         }
         if let k = arg("-katman").flatMap(Int.init) { // k katman bitmiş, mühürler yarım, hepsi alınmış
             for b in Bolge.allCases { d.p.yildiz["\(b.rawValue).2"] = 2; d.p.say["b.\(b.boss.rawValue)"] = 3 }; d.p.zorluk = .cehennem; d.p.katmanAcik = k + 1; d.p.katman = d.p.enUstKatman; d.p.rutbeXp = 90000; d.p.gemiler = Gemi.allCases
-            d.p.gemiMuhru = [.sahin, .firuze, .kor]; d.p.silahMuhru = [.gunes, .alev, .simsek]; d.p.iz = arg("-iz").flatMap { Iz(rawValue: $0) }
+            d.p.gemiMuhru = [.sahin, .firuze, .kor]; d.p.silahMuhru = [.gunes, .alev, .simsek]; d.p.iz = arg("-iz").flatMap { Iz(rawValue: $0) }; if let g = arg("-gemi").flatMap({ Gemi(rawValue: $0) }) { d.p.gemi = g }
         }
         if let s = arg("-sayfa") { d.sayfa = ["sefer": .sefer, "hangar": .hangar, "atolye": .atolye, "gorevler": .gorevler, "defter": .defter, "ayarlar": .ayarlar][s] ?? .ana }
         if let k = arg("-kosu"), let n = Int(k) {

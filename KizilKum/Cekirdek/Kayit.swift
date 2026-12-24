@@ -175,8 +175,8 @@ struct Profil: Codable {
             kut.insert(Kutlama(tur: .rutbe, ad: "Rütbe \(r): \(Self.rutbeAdi(r))", alt: "Rütbe atladın", altin: o), at: 0)
             for x in Silah.allCases where x.rutbe > eskiRutbe && x.rutbe <= r { kut.append(Kutlama(tur: .silah, ad: x.ad, alt: "Yeni silah açıldı", silah: x)) }
         }
-        kut.insert(contentsOf: seferBitti(k), at: 0)
         for m in Mod.allCases where m.kilit > eskiBiten && m.kilit <= bitenBolge { kut.append(Kutlama(tur: .mod, ad: m.ad, alt: "Yeni mod açıldı")) }
+        kut += seferBitti(k) // en sonda: sonuç ekranı aşağı kayarken görünür kalır
         gorevDoldur(); return kut
     }
 
