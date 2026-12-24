@@ -30,10 +30,10 @@ enum Denge {
         let a = silah(s, L - 1), b = silah(s, L); var m: [String] = []
         if b.adet > a.adet { m.append("+\(b.adet - a.adet) " + (s == .simsek ? "sıçrama" : s == .testere ? "testere" : s == .sahin ? "şahin" : s == .hortum ? "hortum" : "mermi")) }
         if b.delme > a.delme { m.append("+\(b.delme - a.delme) delme") }
-        m.append("Hasar +%\(Int((b.hasar / a.hasar - 1) * 100 + 0.5))")
-        if b.aralik < a.aralik * 0.985 { m.append("Hız +%\(Int((a.aralik / b.aralik - 1) * 100 + 0.5))") }
-        if m.count < 3, b.alan > a.alan * 1.02 { m.append("Alan +%\(Int((b.alan / a.alan - 1) * 100 + 0.5))") }
-        return m.prefix(3).map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: " · ")
+        m.append("Hasar +\u{2060}%\(Int((b.hasar / a.hasar - 1) * 100 + 0.5))")
+        if b.aralik < a.aralik * 0.985 { m.append("Hız +\u{2060}%\(Int((a.aralik / b.aralik - 1) * 100 + 0.5))") }
+        if m.count < 3, b.alan > a.alan * 1.02 { m.append("Alan +\u{2060}%\(Int((b.alan / a.alan - 1) * 100 + 0.5))") }
+        return m.prefix(3).map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: "\u{00A0}· ")
     }
 
     static func dusman(_ d: Dusman) -> DusmanDeger {

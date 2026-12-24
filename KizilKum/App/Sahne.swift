@@ -122,7 +122,7 @@ final class Sahne: SKScene {
         for m in oyun.mermiler {
             let s: SKSpriteNode; if let g = m.gorsel as? SKSpriteNode { s = g } else { s = al("m.\(m.silah.rawValue).\(m.evrim)", 18) { SilahResim.mermi(m.silah, evrim: m.evrim) }; m.gorsel = s }
             let q = k(m.konum); oynat(s, m.yas + m.konum.x * 0.01); s.position = p(m.konum); s.zRotation = -m.aci; s.setScale(q)
-            switch m.silah { case .alev: s.setScale(m.r / 13 * 0.66 * q); s.alpha = min(0.42, m.sure * 3); s.zRotation = m.yas * 5 + m.konum.x; case .hilal: s.setScale(m.r / 15 * 0.9 * q); case .cam: s.setScale(m.olcek * q); case .sahin: s.setScale((m.tur == 9 ? 1.2 : 0.55) * q); case .fuze: s.setScale(m.olcek * q); default: break }
+            switch m.silah { case .alev: s.setScale(m.r / 13 * (m.evrim ? 0.40 : 0.66) * q); s.alpha = min(m.evrim ? 0.34 : 0.42, m.sure * 3) /* evrimde üç kol üst üste biniyor: yalnız görüntü küçük, vuruş alanı aynı */; s.zRotation = m.yas * 5 + m.konum.x; case .hilal: s.setScale(m.r / 15 * 0.9 * q); case .cam: s.setScale(m.olcek * q); case .sahin: s.setScale((m.tur == 9 ? 1.2 : 0.55) * q); case .fuze: s.setScale(m.olcek * q); default: break }
         }
         for m in oyun.dmermiler {
             let s: SKSpriteNode; if let g = m.gorsel as? SKSpriteNode { s = g } else { s = al("dm." + m.tur.rawValue, 34) { DusmanMermiResim.al(m.tur) }; m.gorsel = s }
@@ -146,14 +146,15 @@ final class Sahne: SKScene {
         if let g = d.gorsel as? ResimDugum { s = g } else {
             if let b = d.boss { s = ResimDugum("b." + b.rawValue, tek: "bt." + b.rawValue) { BossResim.al(b) }; s.zPosition = 10 } else { let u = d.tur!; s = ResimDugum("d." + u.rawValue, tek: "dt." + u.rawValue) { DusmanResim.al(u) }; s.zPosition = 14 + CGFloat(no % 18) * 0.2; no += 1 }
             if let b = d.boss { s.yukselt("b." + b.rawValue, kat: 4, adim: 2) { BossResim.al(b) } } else { let u = d.tur!; s.yukselt("d." + u.rawValue, kat: 2, adim: 1.5) { DusmanResim.al(u) } }
+            if d.tur == .tilki { s.konturEkle() } // turuncu kürk kuma karışıyordu
             s.yerlestir(); d.gorsel = s; dunya.addChild(s); let g = d.boss.map { b in golge("b." + b.rawValue) { BossResim.al(b) } } ?? golge("d." + d.tur!.rawValue) { DusmanResim.al(d.tur!) }; s.golge = g; dunya.addChild(g)
             if d.elit != nil { let a = efektDugum(.parlama); a.blendMode = .add; a.color = elitRenk(d.elit!); a.colorBlendFactor = 1; a.zPosition = -0.1; a.setScale(1.35); a.alpha = 0.7; a.name = "elit"; s.addChild(a)
                 let c = SKSpriteNode(color: UIColor(white: 0, alpha: 0.6), size: CGSize(width: 34, height: 5)), i = SKSpriteNode(color: elitRenk(d.elit!), size: CGSize(width: 32, height: 3)); i.anchorPoint.x = 0; i.position.x = -16; i.name = "can"; c.addChild(i); c.position.y = 34; c.zPosition = 0.195; c.name = "cubuk"; i.zPosition = 0.001; s.addChild(c) }
         }
         let q = k(d.konum), be = d.boss != nil ? 9.0 : 4.5; s.position = p(d.konum); s.oynat(d.donuk > 0 ? 0 : t + d.faz, egim: CGVector(dx: (d.konum.x / Ekran.en - 0.5) * be * 1.6 + d.hiz.x * 0.012, dy: be * 0.35)); s.zRotation = -d.aci; s.setScale(q * d.olcek * (oyun.ayar.kural == .devler && d.boss == nil ? 1.15 : 1)); s.alpha = (d.tur == .mumya && d.evre == 9 ? 0.35 : d.opaklik) * (d.boss != nil ? 1 : kis((d.konum.y + 45) / 45, 0, 1))
         if let g = s.golge { let u = (d.boss != nil ? 74.0 : 42) * q; g.position = CGPoint(x: s.position.x + u * 0.35, y: s.position.y - u); g.zRotation = s.zRotation; g.xScale = s.xScale * 0.68; g.yScale = s.yScale * 0.62; g.alpha = 0.30 * s.alpha }
-        s.parla(d.parla > 0 ? (d.boss != nil ? 0.32 : 0.75) : 0)
         let g = d.donuk > 0 ? 1 : d.yanik > 0 ? 2 : d.zehir > 0 ? 3 : d.yavas > 0 ? 4 : d.kalkan > 0 ? 5 : 0
+        s.parla(d.parla > 0 ? (d.boss != nil ? 0.32 : 0.75) : d.tur == .tilki && (g == 0 || g == 5) ? 0.3 : 0)
         if g != s.gorunum { s.gorunum = g; switch g { case 1: s.boya(UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 1), 0.75); case 2: s.boya(UIColor(red: 1, green: 0.55, blue: 0.3, alpha: 1), 0.5); case 3: s.boya(UIColor(red: 0.6, green: 1, blue: 0.35, alpha: 1), 0.55); case 4: s.boya(UIColor(red: 0.6, green: 0.85, blue: 1, alpha: 1), 0.45); default: s.boya(nil, 0) }
             if g == 5, s.childNode(withName: "kalkan") == nil { let k = efektDugum(.kalkan); k.setScale(d.r / 30); k.name = "kalkan"; k.zPosition = 0.18; s.addChild(k) } else if d.kalkan <= 0 { s.childNode(withName: "kalkan")?.removeFromParent() } }
         if d.elit != nil { s.childNode(withName: "cubuk")?.zRotation = d.aci; (s.childNode(withName: "cubuk/can") as? SKSpriteNode)?.xScale = max(d.can / d.enCan, 0) }
