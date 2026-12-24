@@ -325,6 +325,7 @@ extension Sentez {
         let y = Dalga.yumusak
         switch s {
         case .vurus: return Kap(0.055).ton(0.05, 330, 150, 0.6, tau: 0.016, y).gur(0.03, .bant, 1500, 800, 0.4, q: 0.8, tau: 0.008).bitir(0.4, rms: 0.09)
+        case .vurusAgir: return Kap(0.13).ton(0.12, 215, 68, 0.9, tau: 0.034, y).gur(0.045, .bant, 1100, 480, 0.6, q: 0.8, tau: 0.012).bitir(0.55, rms: 0.12)
         case .vurusZirh: return Kap(0.12).kip(0, [(1480, 0.4, 0.028), (2230, 0.28, 0.02), (3410, 0.14, 0.012)]).ton(0.04, 260, 150, 0.35, tau: 0.012, y).bitir(0.42, rms: 0.075)
         case .patlamaKucuk: return Kap(0.3).gur(0.3, .al, 2400, 320, 1.7, tau: 0.055).gur(0.2, .bant, 620, 300, 1.3, q: 0.8, tau: 0.05).ton(0.22, 235, 62, 0.75, tau: 0.06, y).doy(1.7).bitir(0.62)
         case .patlamaBuyuk: return Kap(0.85).gur(0.85, .al, 2200, 220, 2.1, tau: 0.15).ton(0.7, 190, 46, 0.9, tau: 0.17, y).gur(0.02, 0.6, .bant, 560, 240, 1.7, q: 0.7, tau: 0.15).doy(1.9).bitir(0.82, son: 0.1)

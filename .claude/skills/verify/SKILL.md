@@ -9,7 +9,7 @@ Yalnız değişeni dene, geçeni tekrarlama. En çok 3 düzelt-dene turu.
 | Değişen | Komut |
 |---|---|
 | Her şey | `arac/kur.sh`; `arac/swiftc -frontend -parse <değişen dosyalar>`; aynı işlevde çift ad var mı bak |
-| `Cekirdek/` | `test/calistir.sh`, sonra `chroot /opt/sw /yapi/bot/a kayit` · `… yarim` (kapat-aç) · `… modlar` · `… sefer 0.4` ve `… sefer 0.75` (ikisini aynı anda) |
+| `Cekirdek/` | `test/calistir.sh`, sonra `chroot /opt/sw /yapi/bot/a vurus` (vuruş ve düşman kuralları) · `… kayit` · `… yarim` (kapat-aç) · `… modlar` · `… sefer 0.4` ve `… sefer 0.75` (ikisini aynı anda) |
 | Vektör çizim | `arac/kare.sh <png> <bölge 0-8> <sn> [dalga]` ya da `arac/onizle.sh`; PNG'yi Read ile aç |
 | 3D görsel | `model/MODEL.md` tarifi, sonra `paketle.py`; oyun boyunda (60–80 nokta) tanınıyor mu |
 

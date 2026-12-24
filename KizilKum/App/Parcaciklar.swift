@@ -3,7 +3,7 @@ import SpriteKit
 /// Parçacıklar, hasar sayıları, şimşekler. Düğümler yeniden kullanılır.
 final class Efektler: SKNode {
     private struct P { var s: SKSpriteNode, h: CGVector, omur: Double, tam: Double, b0: CGFloat, b1: CGFloat, don: CGFloat, cek: CGFloat, surt: CGFloat, a: CGFloat, film: [SKTexture] = [] }
-    private var l: [P] = [], bos: [SKSpriteNode] = [], sayilar: [(SKNode, [SKSpriteNode], Double)] = [], yazilar: [(SKLabelNode, Double)] = []
+    private var l: [P] = [], bos: [SKSpriteNode] = [], sayilar: [(SKNode, [SKSpriteNode], Double, Bool)] = [], yazilar: [(SKLabelNode, Double)] = []
     private let sayiAcik: Bool
     static let serit: SKTexture = { // ortası parlak, kenarı yumuşak yatay şerit
         let c = CGContext(data: nil, width: 4, height: 32, bitsPerComponent: 8, bytesPerRow: 0, space: Cizici.uzay, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -45,6 +45,18 @@ final class Efektler: SKNode {
             case .alevParca: ekle(e, k, CGVector(dx: .random(in: -16...16), dy: .random(in: 30...80)), 0.4, 0.6, 0.15, r, isik: true, z: 2)
             default: ekle(e, k, yon(60...210), .random(in: 0.4...0.8), 1, 0.6, e == .kum || e == .damla ? r : .white, don: .random(in: -10...10), cek: -320, z: 2) } }
     }
+    /// Merminin değdiği yer: geldiği yana geri saçılan kıvılcım ve küçük, kısa bir parıltı (kritikte altın ve iri)
+    func isabet(_ k: CGPoint, _ y: CGVector, _ r: UIColor, agir: Bool) {
+        let n = agir ? 5 : l.count > 150 ? 1 : 2, a0 = atan2(-y.dy, -y.dx)
+        for _ in 0..<n { let a = a0 + .random(in: -0.75...0.75), v = CGFloat.random(in: agir ? 150...300 : 80...210); ekle(.kivilcim, k, CGVector(dx: cos(a) * v, dy: sin(a) * v), .random(in: 0.12...(agir ? 0.34 : 0.24)), agir ? 1.05 : 0.8, 0.1, r, surt: 3, isik: true, z: 3) }
+        if agir || l.count < 150 { ekle(.parlama, k, .zero, agir ? 0.14 : 0.08, agir ? 0.30 : 0.16, agir ? 0.60 : 0.30, r, a: agir ? 0.5 : 0.34, isik: true, z: 2.5) }
+    }
+    /// Ölen düşmanın parçaları son darbenin yönünde uçar
+    func savrul(_ k: CGPoint, _ y: CGVector, _ n: Int, _ r: UIColor) {
+        let a0 = atan2(y.dy, y.dx)
+        for i in 0..<n { let a = a0 + .random(in: -0.6...0.6), v = CGFloat.random(in: 130...330), h = CGVector(dx: cos(a) * v, dy: sin(a) * v)
+            if i % 2 == 0 { ekle(.kivilcim, k, h, .random(in: 0.22...0.42), 1.1, 0.2, r, surt: 2.2, isik: true, z: 3) } else { ekle(.tasParca, k, h, .random(in: 0.4...0.7), .random(in: 0.6...0.95), 0.4, .white, don: .random(in: -13...13), cek: -200, surt: 1.4, z: 1.2) } }
+    }
     /// Kıl payı kaçış: merminin geçtiği yandan kopan kıvılcımlar ve gemiye çekilen parıltı
     func siyirma(_ m: CGPoint, _ g: CGPoint) {
         let u = max(hypot(m.x - g.x, m.y - g.y), 1), n = CGVector(dx: (m.x - g.x) / u, dy: (m.y - g.y) / u), k = CGPoint(x: g.x + n.dx * 17, y: g.y + n.dy * 17), r = UIColor(red: 0.75, green: 0.97, blue: 1, alpha: 1)
@@ -67,7 +79,7 @@ final class Efektler: SKNode {
         guard sayiAcik, sayilar.count < (kritik ? 26 : 16) else { return }
         let d = SKNode(), r = String(n).compactMap(\.wholeNumberValue), b: CGFloat = kritik ? 0.82 : 0.5; var h: [SKSpriteNode] = []
         for (i, x) in r.enumerated() { let s = SKSpriteNode(texture: Self.rakam[x], size: CGSize(width: 18, height: 26)); s.position.x = (CGFloat(i) - CGFloat(r.count - 1) / 2) * 12; s.color = kritik ? UIColor(red: 1, green: 0.8, blue: 0.2, alpha: 1) : .white; s.colorBlendFactor = 1; d.addChild(s); h.append(s) }
-        d.position = k; d.setScale(b); d.zPosition = 8; addChild(d); sayilar.append((d, h, kritik ? 0.75 : 0.5))
+        d.position = k; d.setScale(b); d.zPosition = 8; addChild(d); sayilar.append((d, h, kritik ? 0.75 : 0.5, kritik))
     }
     func yazi(_ s: String, _ k: CGPoint, _ r: UIColor) {
         let y = SKLabelNode(attributedText: Hud.yazi(s, 17, r)); y.position = CGPoint(x: min(max(k.x, 70), Ekran.en - 70), y: k.y); y.zPosition = 9; addChild(y); yazilar.append((y, 1.1))
@@ -79,7 +91,7 @@ final class Efektler: SKNode {
             let f = CGFloat(1 - l[i].omur / l[i].tam), s = l[i].s; l[i].h.dy += l[i].cek * d; if l[i].surt > 0 { let k = max(0, 1 - l[i].surt * d); l[i].h.dx *= k; l[i].h.dy *= k }
             s.position.x += l[i].h.dx * d; s.position.y += l[i].h.dy * d; s.zRotation += l[i].don * d; if l[i].b0 != l[i].b1 { s.setScale(l[i].b0 + (l[i].b1 - l[i].b0) * (1 - (1 - f) * (1 - f))) }; if !l[i].film.isEmpty { let n = l[i].film.count, d = l[i].film[min(Int(f * CGFloat(n)), n - 1)]; if s.texture !== d { s.texture = d }; s.alpha = l[i].a * min(1, (1 - f) * 4) } else { s.alpha = l[i].a * min(1, (1 - f) * 1.8) }; i += 1
         }
-        for j in sayilar.indices.reversed() { sayilar[j].2 -= dt; let n = sayilar[j].0; n.position.y += 46 * d; n.alpha = min(1, sayilar[j].2 * 4); if sayilar[j].2 <= 0 { n.removeFromParent(); sayilar.remove(at: j) } }
+        for j in sayilar.indices.reversed() { sayilar[j].2 -= dt; let n = sayilar[j].0; n.position.y += 46 * d; n.alpha = min(1, sayilar[j].2 * 4); if sayilar[j].3 { n.setScale(0.82 + 0.6 * max(0, CGFloat(sayilar[j].2) - 0.62) / 0.13) } /* kritik büyük vurur, yerine oturur */; if sayilar[j].2 <= 0 { n.removeFromParent(); sayilar.remove(at: j) } }
         for j in yazilar.indices.reversed() { yazilar[j].1 -= dt; let n = yazilar[j].0; n.position.y += 26 * d; n.alpha = min(1, yazilar[j].1 * 3); if yazilar[j].1 <= 0 { n.removeFromParent(); yazilar.remove(at: j) } }
     }
 }

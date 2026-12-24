@@ -44,6 +44,9 @@ final class Oyun {
     /// Kıl payı kaçılan mermi (yalnız ölçüm için) ve sonrakine kalan ara
     private(set) var siyirma = 0
     private var siyirmaAra = 0.0
+    /// Vuruş durağı: sürerken düşman tarafı neredeyse durur
+    private(set) var durus = 0.0
+    private var durusAra = 0.0
 
     init(_ a: KosuAyari) {
         ayar = a; zar = Zar(a.tohum); bolge = a.bolge
@@ -211,8 +214,8 @@ final class Oyun {
         if silinen.count > 4000 { silinen.removeAll() }
         oyuncuAdim(dt)
         silahAdim(dt)
-        kumSaati = max(0, kumSaati - dt); let e = dt * (kumSaati > 0 ? 0.35 : 1) * (ayar.kural == .hizli ? 1.15 : 1)
-        dalgaAdim(e); dusmanAdim(e); tuzakAdim(e); alanAdim(dt); isinAdim(e); mermiAdim(dt); dmermiAdim(e); esyaAdim(dt)
+        kumSaati = max(0, kumSaati - dt); durusAra -= dt; let e = dt * (durus > 0 ? 0.06 : 1) * (kumSaati > 0 ? 0.35 : 1) * (ayar.kural == .hizli ? 1.15 : 1)
+        durus = max(0, durus - dt); dalgaAdim(e); dusmanAdim(e); tuzakAdim(e); alanAdim(dt); isinAdim(e); mermiAdim(dt); dmermiAdim(e); esyaAdim(dt)
         temizle()
         if komboSure > 0 { komboSure -= dt; if komboSure <= 0 { kombo = 0 } }
         if o.can <= 0 { olum() }
@@ -264,6 +267,7 @@ final class Oyun {
         if o.kalkan > 0 { o.kalkan -= 1; o.dokunulmaz = 1; olay(.ses(.kalkanKirildi)); olay(.halka(o.konum, 60, Renk(0x7DE3FF))); olay(.titre(2)); return false }
         let x = h * hasarCarpani * g.zirh; o.can -= x; bolgeHasar += x; dalgaDarbe += 1; o.dokunulmaz = 0.75 * (1 + Double(kartlar[.ceviklik] ?? 0) * 0.15)
         kombo = 0; komboSure = 0; ozel = min(100, ozel + 4)
+        durakla(Denge.durusHasar, hep: true); o.itme += (o.konum - nereden).birim * 60
         olay(.ses(.hasar)); olay(.sarsinti(7)); olay(.titre(3)); olay(.parca(.kivilcim, o.konum, 10, Renk(0xFF6A5A))); return true
     }
 
@@ -286,16 +290,29 @@ final class Oyun {
     }
 
     // MARK: hasar
-    func vur(_ d: DusmanV, _ h0: Double, _ s: Silah?, _ yer: V? = nil, sessiz: Bool = false) {
+    /// hep: ara beklemeden. Olağan ölümlerde ara vardır, oyun kesik kesik akmasın
+    func durakla(_ t: Double, hep: Bool = false) { guard hep || durusAra <= 0 else { return }; durus = max(durus, t); durusAra = Denge.durusAra }
+    /// Düşman kısa süre donup kalır: dalışı ve sıradaki atışı bozulur
+    func sersemlet(_ d: DusmanV, _ t: Double) {
+        guard d.boss == nil, !d.olu, d.donuk <= 0 else { return }
+        d.sersem = t; d.sersemAra = Denge.sersemAra; d.birikim = 0; d.atis = max(d.atis, 0.6); d.itme += d.darbeYon * (70 * 15 / d.r)
+        switch d.gidis { case .gerilme, .dalis: d.gidis = .serbest; d.hiz = .sifir; d.sayac = 0; default: break }
+        olay(.parca(.parilti, d.konum - V(0, d.r + 6), 3, Renk(0xFFE08A)))
+    }
+    /// yon: darbenin geldiği doğrultu (verilmezse gemiden düşmana)
+    func vur(_ d: DusmanV, _ h0: Double, _ s: Silah?, _ yer: V? = nil, yon: V? = nil, sessiz: Bool = false) {
         guard !d.olu, !d.gizli, h0 > 0 else { return }
         var h = h0; let k = !sessiz && zar.sans(g.kritik); if k { h *= g.kritikHasar }
         if d.boss != nil, d.giris > 0 { h *= 0.15 }
         if d.tur == .yengec, d.evre == 1 { h *= 0.25; if !sessiz { olay(.ses(.vurusZirh)) } }
         if d.donuk > 0 { h *= 1.15 }
-        if d.kalkan > 0 { d.kalkan -= h; if d.kalkan <= 0 { d.kalkan = 0; olay(.halka(d.konum, d.r * 1.8, Renk(0x9FE8FF))); olay(.parca(.cam, d.konum, 6, Renk(0xBFEFFF))) } else if !sessiz { olay(.ses(.vurusZirh)) }; d.parla = 0.06; return }
+        if !sessiz { d.darbeYon = yon ?? (d.konum - o.konum).birim; d.darbe = min(1, max(d.darbe, k ? 0.8 : 0.3 + h / d.enCan * 2)) }
+        if d.kalkan > 0 { d.kalkan -= h; if d.kalkan <= 0 { d.kalkan = 0; d.koruyan = nil; sersemlet(d, Denge.sersemKalkan); olay(.halka(d.konum, d.r * 1.8, Renk(0x9FE8FF))); olay(.parca(.cam, d.konum, 6, Renk(0xBFEFFF))) } else if !sessiz { olay(.ses(.vurusZirh)) }; d.parla = 0.06; return }
         d.can -= h; d.parla = 0.08
         if !sessiz { if h >= 1 { olay(.sayi((yer ?? d.konum) + V(zar.ara(-8, 8), -8), Int(h.rounded()), k)) }; if zar.sans(0.4) { olay(.ses(.vurus)) } }
-        if d.can <= 0 { oldur(d, s) }
+        if k { olay(.ses(.vurusAgir)); olay(.isabet(yer ?? d.konum, d.darbeYon, Renk(0xFFD65A), true)) }
+        if d.can <= 0 { oldur(d, s); return }
+        if !sessiz, d.boss == nil { d.birikim += h / d.enCan; if d.sersemAra <= 0, d.birikim >= (d.elit != nil ? Denge.sersemEsikElit : Denge.sersemEsik) { sersemlet(d, Denge.sersemSure) } }
     }
     private func oldur(_ d: DusmanV, _ s: Silah?) {
         if d.tur == .mumya, !d.dirildi, d.yanik <= 0 { d.dirildi = true; d.gizli = true; d.sayac = 1.7; d.evre = 9; d.can = d.enCan * 0.55; olay(.parca(.toz, d.konum, 8, Renk(0xD8CBA6))); return }
@@ -308,11 +325,14 @@ final class Oyun {
         guard let t = d.tur else { return }
         say["oldur", default: 0] += 1; say["d.\(t.rawValue)", default: 0] += 1
         olay(.patlama(d.konum, d.r * (d.elit != nil ? 3.4 : 2.1), t.renk)); olay(.ses(d.r > 19 || d.elit != nil ? .patlamaBuyuk : .patlamaKucuk))
+        olay(.savrul(d.konum, d.darbeYon, d.elit != nil ? 9 : d.r > 19 ? 6 : 4, t.renk))
+        if d.elit != nil { durakla(Denge.durusOlum * 1.6, hep: true); olay(.sarsinti(6)); olay(.titre(2)) } else if d.deger.r >= 21 { durakla(Denge.durusOlum); olay(.sarsinti(2.5)); olay(.titre(1)) }
         if [.iskelet, .mumya].contains(t) { olay(.parca(.kemikParca, d.konum, 6, Renk(0xEDE6D2))) } else if [.golem, .sfenks, .testi].contains(t) { olay(.parca(.tasParca, d.konum, 8, t.renk)) } else if d.donuk > 0 { olay(.parca(.buzKirik, d.konum, 8, Renk(0xBFE8FF))) }
         dusur(d)
         switch t {
         case .kirpi: for i in 0..<6 { ates(.diken, d.konum, .aci(Double(i) * .pi / 3 + 0.3, 125), 8) }
         case .golem: for i in [-1.0, 1.0] { let y = ekle(.golemcik, d.konum + V(i * 16, 0)); y.gidis = .serbest; y.hiz = V(i * 60, -40) }
+        case .sfenks: for x in dusmanlar where x.koruyan === d && x.kalkan > 0 && !x.olu { x.kalkan = 0; x.koruyan = nil; olay(.parca(.cam, x.konum, 6, Renk(0xBFEFFF))); sersemlet(x, Denge.sersemKalkan) }
         case .testi: for i in 0..<4 { let y = ekle(.yarasa, d.konum); y.gidis = .serbest; y.faz = Double(i) * 1.6 }
         default: break
         }

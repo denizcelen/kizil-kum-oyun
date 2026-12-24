@@ -108,7 +108,7 @@ final class Sahne: SKScene {
     /// Çok kareli basımı oynatır; tek kareliyse false
     @discardableResult private func oynat(_ s: SKSpriteNode, _ t: Double, _ hiz: Double = 14) -> Bool { guard let a = s.name, let l = filmler[a] else { return false }; let d = l[abs(Int(t * hiz)) % l.count]; if s.texture !== d { s.texture = d }; return true }
     private func esle(_ dt: Double) {
-        for v in oyun.silinen { if let s = v.gorsel as? SKSpriteNode, let ad = s.name { s.isHidden = true; havuz[ad, default: []].append(s) } else if let n = v.gorsel as? SKNode { (n as? ResimDugum)?.golge?.removeFromParent(); n.removeFromParent() }; v.gorsel = nil
+        for v in oyun.silinen { if let s = v.gorsel as? SKSpriteNode, let ad = s.name { s.isHidden = true; havuz[ad, default: []].append(s) } else if let n = v.gorsel as? SKNode { (n as? ResimDugum)?.golge?.removeFromParent(); if let d = v as? DusmanV, d.boss == nil, !d.gizli { dusur(n, d.darbeYon) } else { n.removeFromParent() } }; v.gorsel = nil
             if v is Isin { let k = ObjectIdentifier(v); isiNode.removeValue(forKey: k)?.removeFromParent() } }
         oyun.silinen.removeAll(keepingCapacity: true)
         // Gemi
@@ -139,6 +139,10 @@ final class Sahne: SKScene {
         for a in oyun.alanlar { alan(a) }
         for i in oyun.isinlar { isin(i) }
     }
+    /// Ölen düşman bir an darbenin yönünde savrulur, patlamanın içinde kaybolur
+    private func dusur(_ n: SKNode, _ y: V) {
+        n.run(.sequence([.group([.moveBy(x: y.x * 24, y: -y.y * 24, duration: 0.15), .scale(by: 0.7, duration: 0.15), .rotate(byAngle: y.x < 0 ? 0.5 : -0.5, duration: 0.15), .fadeOut(withDuration: 0.15)]), .removeFromParent()]))
+    }
     /// Merminin zemindeki izi: ışıyan türler yere ışık vurur, katılar gölge düşürür
     private func yerIzi(_ m: DusmanMermi) -> SKSpriteNode {
         let (d, _, _) = Dokular.ortak.tek("e.yerisik") { EfektResim.al(.parlama) }, s = SKSpriteNode(texture: d), isik = [.kor, .simsek, .zehir, .buz].contains(m)
@@ -158,11 +162,16 @@ final class Sahne: SKScene {
             if d.elit != nil { let a = efektDugum(.parlama); a.blendMode = .add; a.color = elitRenk(d.elit!); a.colorBlendFactor = 1; a.zPosition = -0.1; a.setScale(1.35); a.alpha = 0.7; a.name = "elit"; s.addChild(a)
                 let c = SKSpriteNode(color: UIColor(white: 0, alpha: 0.6), size: CGSize(width: 34, height: 5)), i = SKSpriteNode(color: elitRenk(d.elit!), size: CGSize(width: 32, height: 3)); i.anchorPoint.x = 0; i.position.x = -16; i.name = "can"; c.addChild(i); c.position.y = 34; c.zPosition = 0.195; c.name = "cubuk"; i.zPosition = 0.001; s.addChild(c) }
         }
-        let q = k(d.konum), be = d.boss != nil ? 9.0 : 4.5; s.position = p(d.konum); s.oynat(d.donuk > 0 ? 0 : t + d.faz, egim: CGVector(dx: (d.konum.x / Ekran.en - 0.5) * be * 1.6 + d.hiz.x * 0.012, dy: be * 0.35)); s.zRotation = -d.aci; s.setScale(q * d.olcek * (oyun.ayar.kural == .devler && d.boss == nil ? 1.15 : 1)); s.alpha = (d.tur == .mumya && d.evre == 9 ? 0.35 : d.opaklik) * (d.boss != nil ? 1 : kis((d.konum.y + 45) / 45, 0, 1))
+        let q = k(d.konum), be = d.boss != nil ? 9.0 : 4.5; s.position = p(d.konum); s.oynat(d.donuk > 0 ? 0 : t + d.faz, egim: CGVector(dx: (d.konum.x / Ekran.en - 0.5) * be * 1.6 + d.hiz.x * 0.012, dy: be * 0.35)); s.zRotation = -d.aci + (d.sersem > 0 ? sin(t * 24) * 0.17 : 0)
+        // Darbe: gövde geri esner. Hazırlık: saldırmadan önce basılıp şişer (renge bağlı olmayan işaret)
+        let b0: CGFloat = q * CGFloat(d.olcek * (oyun.ayar.kural == .devler && d.boss == nil ? 1.15 : 1)), db = CGFloat(d.darbe * d.darbe), hz = CGFloat(oyun.hazirlik(d)), es: CGFloat = d.boss != nil ? 0.012 : 0.10, kay: CGFloat = (d.boss != nil ? 2.5 : 6) * db * q
+        s.position.x += CGFloat(d.darbeYon.x) * kay + CGFloat(sin(t * 60)) * 1.1 * hz; s.position.y -= CGFloat(d.darbeYon.y) * kay
+        s.xScale = b0 * (1 + es * db + 0.15 * hz); s.yScale = b0 * (1 - es * db - 0.10 * hz)
+        s.alpha = (d.tur == .mumya && d.evre == 9 ? 0.35 : d.opaklik) * (d.boss != nil ? 1 : kis((d.konum.y + 45) / 45, 0, 1))
         if let g = s.golge { let u = (d.boss != nil ? 74.0 : 42) * q; g.position = CGPoint(x: s.position.x + u * 0.35, y: s.position.y - u); g.zRotation = s.zRotation; g.xScale = s.xScale * 0.68; g.yScale = s.yScale * 0.62; g.alpha = 0.30 * s.alpha }
-        let g = d.donuk > 0 ? 1 : d.yanik > 0 ? 2 : d.zehir > 0 ? 3 : d.yavas > 0 ? 4 : d.kalkan > 0 ? 5 : 0
+        let g = d.donuk > 0 ? 1 : d.yanik > 0 ? 2 : d.zehir > 0 ? 3 : d.yavas > 0 ? 4 : d.kalkan > 0 ? 5 : d.tur == .yengec && d.evre == 1 ? 6 : 0
         s.parla(d.parla > 0 ? (d.boss != nil ? 0.32 : 0.75) : d.tur == .tilki && (g == 0 || g == 5) ? 0.3 : 0)
-        if g != s.gorunum { s.gorunum = g; switch g { case 1: s.boya(UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 1), 0.75); case 2: s.boya(UIColor(red: 1, green: 0.55, blue: 0.3, alpha: 1), 0.5); case 3: s.boya(UIColor(red: 0.6, green: 1, blue: 0.35, alpha: 1), 0.55); case 4: s.boya(UIColor(red: 0.6, green: 0.85, blue: 1, alpha: 1), 0.45); default: s.boya(nil, 0) }
+        if g != s.gorunum { s.gorunum = g; switch g { case 1: s.boya(UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 1), 0.75); case 2: s.boya(UIColor(red: 1, green: 0.55, blue: 0.3, alpha: 1), 0.5); case 3: s.boya(UIColor(red: 0.6, green: 1, blue: 0.35, alpha: 1), 0.55); case 4: s.boya(UIColor(red: 0.6, green: 0.85, blue: 1, alpha: 1), 0.45); case 6: s.boya(UIColor(red: 0.34, green: 0.34, blue: 0.46, alpha: 1), 0.7) /* kapanmış yengeç: koyu kabuk */; default: s.boya(nil, 0) }
             if g == 5, s.childNode(withName: "kalkan") == nil { let k = efektDugum(.kalkan); k.setScale(d.r / 30); k.name = "kalkan"; k.zPosition = 0.18; s.addChild(k) } else if d.kalkan <= 0 { s.childNode(withName: "kalkan")?.removeFromParent() } }
         if d.elit != nil { s.childNode(withName: "cubuk")?.zRotation = d.aci; (s.childNode(withName: "cubuk/can") as? SKSpriteNode)?.xScale = max(d.can / d.enCan, 0) }
         if d.yanik > 0, d.boss == nil, Int.random(in: 0..<9) == 0 { efekt.parca(.alevParca, p(d.konum), 1, UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 1)) }
@@ -212,6 +221,8 @@ final class Sahne: SKScene {
             case .yazi(let s, let k, let r): efekt.yazi(s, p(k), r.ui)
             case .simsek(let l, let r): efekt.simsek(l.map(p), r.ui)
             case .siyirma(let m, let g): efekt.siyirma(p(m), p(g))
+            case .isabet(let m, let y, let r, let a): efekt.isabet(p(m), CGVector(dx: y.x, dy: -y.y), r.ui, agir: a)
+            case .savrul(let k, let y, let n, let r): efekt.savrul(p(k), CGVector(dx: y.x, dy: -y.y), n, r.ui)
             case .sarsinti(let g): sarsinti = max(sarsinti, g * 0.55)
             case .titre(let n): if depo.p.ayar.titresim { n >= 3 ? Titresim.agir() : n == 2 ? Titresim.orta() : Titresim.hafif() }
             case .pano(let a, let b): hud.pano(a, b)

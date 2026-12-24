@@ -77,3 +77,24 @@ if kip == "yarim" { // kapat-aç: her modda rastgele anlarda "iOS kapattı", dis
     precondition(eski.yer == nil && e.bolge == eski.bolge && e.dalga == 0 && e.seviye == eski.seviye && e.altin == eski.sonuc.altin && e.silahlar.count == eski.silahlar.count && e.bolgeSayisi == 1, "eski kayıt")
     let bot = Bot(e, 0.95, 5); while e.zaman < Double(eski.sonuc.say["sure"]!) + 30, !{ if case .bitti = e.evre { return true }; return false }() { bot.adim(); e.adim(1 / 60) }; precondition(e.dalga > 0, "eski kayıt sürmedi"); print("ESKI KAYIT GECTI", e.bolge, "dalga", e.dalga)
 }
+if kip == "vurus" { // vuruş ve saldırı kuralları tek tek: sersemletme, kalkan, dalış işareti, tür davranışları, vuruş durağı
+    func sahne() -> Oyun { var a = KosuAyari(); a.tohum = 7; let o = Oyun(a); if case .kart = o.evre { o.kartSec(0) }; o.bekleyenKart = 0; o.silahlar = []; o.g.kritik = 0; o.ara = 1e9; o.esyalar = []; return o }
+    func kare(_ o: Oyun, _ sn: Double, _ x: () -> Void = {}) { for _ in 0..<Int(sn * 60) { o.adim(1 / 60); o.olaylar.removeAll(); o.silinen.removeAll(); x() } }
+    func dalista(_ d: DusmanV) -> Bool { if case .dalis = d.gidis { return true }; return false }
+    func geriliyor(_ d: DusmanV) -> Bool { if case .gerilme = d.gidis { return true }; return false }
+    do { let o = sahne(), d = o.ekle(.golem, V(187, 200)); d.atis = 9; o.o.dokunulmaz = 99; kare(o, 0.1); o.vur(d, d.enCan * 0.3, nil); precondition(d.sersem <= 0, "az hasarda sersemledi"); o.vur(d, d.enCan * 0.25, nil); precondition(d.sersem > 0, "sersemlemedi")
+        kare(o, Denge.sersemSure + 0.05); precondition(d.sersem <= 0, "sersemlik bitmedi"); d.can = d.enCan; o.vur(d, d.enCan * 0.6, nil); precondition(d.sersem <= 0, "ara beklemeden yeniden sersemledi") }
+    do { let o = sahne(), d = o.ekle(.golem, V(187, 200)); for _ in 0..<40 { o.vur(d, d.enCan * 0.012, nil); kare(o, 0.1) }; precondition(d.sersemAra <= 0, "yavaş hasar sersemletti") }
+    do { let o = sahne(), d = o.ekle(.tilki, V(187, 150)); o.o.dokunulmaz = 99; d.atis = 99; d.sayac = 99; var t = 0, enY = 0.0, bas = 0.0; kare(o, 0.02); precondition(geriliyor(d), "gerilmedi"); bas = d.konum.y
+        while geriliyor(d) { kare(o, 0.017); t += 1; enY = max(enY, d.konum.y); precondition(t < 60, "gerilme bitmedi") }; precondition(t >= 22 && enY <= bas + 0.5 && dalista(d), "dalış işaretsiz: \(t) kare")
+        kare(o, 0.2); precondition(dalista(d)); o.vur(d, d.enCan * 0.6, nil); precondition(!dalista(d) && d.sersem > 0, "vuruş dalışı bozmadı") }
+    do { let o = sahne(), s = o.ekle(.sfenks, V(187, 150)), x = o.ekle(.golem, V(230, 170)); o.o.dokunulmaz = 99; x.atis = 99; s.atis = 0.01; kare(o, 0.1); precondition(x.kalkan > 0 && x.koruyan === s, "sfenks korumadı"); o.vur(s, 1e6, nil); precondition(x.kalkan == 0 && x.sersem > 0, "sfenks ölünce kalkan kaldı") }
+    do { let o = sahne(), d = o.ekle(.iskelet, V(187, 150)); o.vur(d, d.kalkan + 1, nil); precondition(d.kalkan == 0 && d.sersem > 0.6, "kırılan kalkan sersemletmedi") }
+    do { let o = sahne(), l = (0..<4).map { o.ekle(.sirtlan, V(100 + Double($0) * 40, 150)) }; o.o.dokunulmaz = 99; for d in l { d.atis = 99 }; l[1].sayac = 99; kare(o, 0.02); precondition(l.filter(geriliyor).count == 3, "sırtlan sürüsü \(l.filter(geriliyor).count)") }
+    do { var enAz = 1e9, dalis = 0, buz = 0; for s in 0..<12 { let o = sahne(), d = o.ekle(.kurt, V(40 + Double(s) * 27, 130)); d.atis = 99; d.faz = 0; var once = false; for _ in 0..<1500 { o.o.dokunulmaz = 99; let n = o.dmermiler.count; kare(o, 0.017); if dalista(d) { enAz = min(enAz, d.aralik(o.o.konum)) }; if once, !dalista(d), o.dmermiler.count > n { buz += 1 }; if !once, dalista(d) { dalis += 1 }; once = dalista(d) } }
+        precondition(dalis > 30 && buz >= dalis - 12 && enAz > 60, "kurt \(dalis) \(buz) \(enAz)") }
+    do { let o = sahne(), d = o.ekle(.devekusu, V(300, 200)); d.sag = 1; d.atis = 99; var bekle = 0, enCok = 0; for _ in 0..<900 { o.o.dokunulmaz = 99; let x = d.konum.x; kare(o, 0.017); if (d.konum.x < -30 || d.konum.x > Ekran.en + 30), abs(d.konum.x - x) < 0.01 { bekle += 1; enCok = max(enCok, bekle) } else { bekle = 0 } }; precondition(enCok >= 40, "deve kuşu işaretsiz koştu \(enCok)") }
+    do { let o = sahne(), d = o.ekle(.akbaba, V(40, 100)); d.sag = 1; d.sayac = -99; d.atis = 0.01; o.o.dokunulmaz = 99; kare(o, 0.1); precondition(o.dmermiler.isEmpty, "akbaba uzaktan bıraktı"); while o.dmermiler.isEmpty { kare(o, 0.017); precondition(d.atis > -1.7, "akbaba hiç bırakmadı") } }
+    do { let o = sahne(); o.o.dokunulmaz = 0; let m = o.ates(.kum, V(187, 100), V(0, 200), 5)!; kare(o, 0.6); let a = m.konum.y; o.yarala(5, o.o.konum - V(0, 20)); let x = o.o.konum.x; o.surukle(V(60, 0)); kare(o, 0.06); precondition(o.durus > 0 && m.konum.y - a < 3, "durakta mermi yürüdü"); precondition(o.o.konum.x - x > 20, "durakta gemi dondu"); kare(o, 0.2); precondition(o.durus == 0 && m.konum.y - a > 10, "durak bitmedi") }
+    print("VURUS GECTI")
+}

@@ -113,5 +113,5 @@ struct BossNokta { var carp: [(V, Double)]; var agiz: [V] }
 
 enum Efekt: String, CaseIterable { case parlama, halka, kivilcim, duman, toz, parilti, buzKirik, damla, kemikParca, tasParca, cam, kalkan, golge, uyari, hedef, yildirimUc, alevParca, kum }
 
-enum SesTuru: String, CaseIterable { case vurus, vurusZirh, patlamaKucuk, patlamaBuyuk, bossPatlama, bossKukreme, hasar, oldu, cevher, altin, hurma, can, guclen, bomba, kart, kartSec, seviye, evrim, gucHazir, guc, uyari, dalga, kazandi, kaybetti, dugme, satinAl, hata, sandik, sayac, kalkanKirildi, simurg, kombo, buz, lazerHazir, lazer, tukur, kukreKucuk }
+enum SesTuru: String, CaseIterable { case vurus, vurusAgir, vurusZirh, patlamaKucuk, patlamaBuyuk, bossPatlama, bossKukreme, hasar, oldu, cevher, altin, hurma, can, guclen, bomba, kart, kartSec, seviye, evrim, gucHazir, guc, uyari, dalga, kazandi, kaybetti, dugme, satinAl, hata, sandik, sayac, kalkanKirildi, simurg, kombo, buz, lazerHazir, lazer, tukur, kukreKucuk }
 enum Muzik: String, CaseIterable { case menu, kumul, kanyon, vaha, kemik, harabe, tuz, gece, cam, firtina, boss, sonBoss }

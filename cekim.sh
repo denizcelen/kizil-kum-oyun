@@ -15,6 +15,9 @@ BEKLE=7 cek 1a-tanri -zengin -kosu 8 -dalga 8 -bot -silahlar mizrak:4
 BEKLE=9 cek 1b-tilki -zengin -kosu 0 -dalga 1 -bot -silahlar gunes:1; BEKLE=9 cek 1c-col-alevi -zengin -kosu 1 -dalga 3 -bot -fps -silahlar alev:10
 # Düşman mermileri: zayıf silahla ekranda biriksinler
 BEKLE=15 cek 1d-mermi-tanri -zengin -kosu 8 -dalga 8 -bot -fps -silahlar gunes:1; BEKLE=12 cek 1e-mermi-harabe -zengin -kosu 4 -dalga 3 -bot -fps -silahlar gunes:1
+# Vuruş hissi ve saldırı işaretleri tek karede görünmez: kısa film. film <ad> <sn> <bekle> <argümanlar>
+film() { xcrun simctl terminate "$SIM" $B 2>/dev/null; xcrun simctl launch "$SIM" $B "${@:4}" > /dev/null; sleep "$3"; xcrun simctl io "$SIM" recordVideo --codec h264 --force "cikti/$1.mp4" > /dev/null 2>&1 & local f=$!; sleep "$(($2 + $3))"; pkill -INT -f "recordVideo.*$1.mp4"; wait $f; }
+film 60-vurus-kumul 9 4 -zengin -kosu 0 -dalga 7 -bot -fps -silahlar gunes:2; film 61-vurus-gece 9 4 -zengin -kosu 6 -dalga 7 -bot -fps -silahlar gunes:4; film 62-vurus-tuz 9 4 -zengin -kosu 5 -dalga 5 -bot -fps -silahlar gunes:3,fuze:3
 BEKLE=5 cek 20-kart -zengin -kosu 2 -pencere kart; BEKLE=6 cek 21-bolge -zengin -kosu 1 -pencere bolge; BEKLE=5 cek 22-duraklat -zengin -kosu 1 -pencere duraklat; BEKLE=7 cek 23-sonuc -zengin -kosu 1 -pencere sonuc
 BEKLE=11 cek 24-ust-uste-kart -zengin -kosu 0 -pencere ustuste
 # Yarım koşu: oynarken öldür, ana sayfada DEVAM ET, sonra sürdür

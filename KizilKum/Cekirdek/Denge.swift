@@ -71,6 +71,12 @@ enum Denge {
     static let zorCan = [0.72, 1.0, 1.5], zorHasar = [0.6, 1.0, 1.45], zorAtis = [1.3, 1.0, 0.8], zorMermi = [0.82, 1.0, 1.14]
     /// Sıyırma: mermi bu kadar yakından geçip vurmazsa özel güç dolar (hurma 4 verir); arka arkaya sayılmasın diye kısa ara
     static let siyirmaUzaklik = 30.0, siyirmaGuc = 2.0, siyirmaAra = 0.12
+    /// Sersemletme: hasar birikimi (cana oranla, saniyede sersemSonum kadar söner) eşiği geçince düşman durur, dalışı ya da atışı bozulur. Kalkan kırılınca da olur.
+    static let sersemEsik = 0.5, sersemEsikElit = 0.3, sersemSonum = 0.8, sersemSure = 0.40, sersemKalkan = 0.70, sersemAra = 2.6
+    /// Dalış öncesi gerilme; atıştan önce şişmenin görünme süresi
+    static let gerilme = 0.42, atisIsareti = 0.30
+    /// Vuruş durağı: iri düşman ölünce, gemi vurulunca, dev öfkelenince düşman tarafı kısacık donar (gemi donmaz)
+    static let durusOlum = 0.05, durusHasar = 0.09, durusDev = 0.14, durusAra = 0.5
     /// L. seviyeden L+1'e gereken deneyim
     static func xpGerek(_ L: Int) -> Double { 7 + Double(L) * 2.5 + pow(Double(L), 1.55) * 0.30 }
 

@@ -44,6 +44,7 @@ final class Ses: @unchecked Sendable {
         switch s {
         case .cevher: let t = CACurrentMediaTime(); zincir = t - zincirZaman < 0.6 ? zincir + 1 : 0; zincirZaman = t; oynat("cevher", 0.34, enAz: 0.045, zincir % 7)
         case .vurus: oynat(s.rawValue, 0.16, enAz: 0.05)
+        case .vurusAgir: oynat(s.rawValue, 0.36, enAz: 0.09)
         case .vurusZirh, .altin: oynat(s.rawValue, 0.32, enAz: 0.06)
         case .patlamaKucuk: oynat(s.rawValue, 0.46, enAz: 0.05)
         case .patlamaBuyuk, .hurma, .tukur, .buz, .lazer, .lazerHazir, .sayac: oynat(s.rawValue, 0.55, enAz: 0.09)

@@ -21,7 +21,7 @@ final class DMermi: Varlik {
 }
 
 final class DusmanV: Varlik {
-    enum Gidis { case dizi(Dizi, V), yol(Yolak, Double), serbest, dalis(V), ucus }
+    enum Gidis { case dizi(Dizi, V), yol(Yolak, Double), serbest, gerilme, dalis(V), ucus }
     enum Ek: CaseIterable { case kalkanli, cabuk, patlayan, sifaci }
     let tur: Dusman?, boss: Boss?
     var can: Double, enCan: Double, deger: DusmanDeger
@@ -31,6 +31,14 @@ final class DusmanV: Varlik {
     // durumlar
     var yavas = 0.0, yavasOran = 0.6, donuk = 0.0, soguk = 0.0, yanik = 0.0, yanikHasar = 0.0, zehir = 0.0, zehirHasar = 0.0
     var parla = 0.0, itme = V.sifir, testereSogu = 0.0, isinBirik = 0.0
+    /// Son darbenin şiddeti (0…1) ve yönü: yalnız görüntüde esneme ve ölünce savrulma
+    var darbe = 0.0, darbeYon = V(0, -1)
+    /// Kısa sürede yenen hasarın cana oranı; eşiği aşınca düşman sersemler. sersemAra: yeniden sersemleyebilmesine kalan
+    var birikim = 0.0, sersem = 0.0, sersemAra = 0.0
+    /// Dalıştan önceki gerilmeden (deve kuşunda koşudan önceki beklemeden) kalan
+    var hazir = 0.0
+    /// Kalkanı veren sfenks: o ölünce kalkan da kırılır
+    weak var koruyan: DusmanV?
     /// kuma dalmış / görünmez: vurulmaz, çarpmaz
     var gizli = false
     var opaklik: Double { gizli ? 0.22 : 1 }
@@ -43,6 +51,8 @@ final class DusmanV: Varlik {
         if boss == nil { return konum.uzak2(p) < (r + pr) * (r + pr) }
         return daireler.contains { let m = konum + $0.0; return m.uzak2(p) < ($0.1 + pr) * ($0.1 + pr) }
     }
+    /// Geri tepme: iri düşman az, küçük düşman çok itilir; üst sınır ekrandan fırlatmasın diye
+    func it(_ v: V) { itme += v * (15 / r); let b = itme.boy; if b > 220 { itme *= 220 / b } }
     /// p'ye en yakın yüzey noktası uzaklığı
     func aralik(_ p: V) -> Double { boss == nil ? konum.uzak(p) - r : daireler.map { (konum + $0.0).uzak(p) - $0.1 }.min()! }
 }
@@ -84,5 +94,5 @@ enum Olay {
     case ses(SesTuru), atis(Silah, Bool)
     case patlama(V, Double, Renk), parca(Efekt, V, Int, Renk), halka(V, Double, Renk)
     case sayi(V, Int, Bool), yazi(String, V, Renk)
-    case simsek([V], Renk), siyirma(V, V), sarsinti(Double), titre(Int), pano(String, String), bolge(Bolge), beyaz(Renk), yavasla(Double)
+    case simsek([V], Renk), siyirma(V, V), isabet(V, V, Renk, Bool), savrul(V, V, Int, Renk), sarsinti(Double), titre(Int), pano(String, String), bolge(Bolge), beyaz(Renk), yavasla(Double)
 }

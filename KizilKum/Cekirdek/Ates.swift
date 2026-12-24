@@ -40,8 +40,8 @@ extension Oyun {
             guard let ilk = enYakin(o.konum, 330 * g.alan) else { soguma[s] = 0.15; return }
             var yol = [burun], vurulan: [DusmanV] = [], x: DusmanV? = ilk, h = d.hasar
             while let y = x, vurulan.count < n { vurulan.append(y); yol.append(y.konum); x = enYakin(y.konum, d.alan, disi: vurulan) }
-            olay(.simsek(yol, Silah.simsek.renk))
-            for y in vurulan { vur(y, h, s); h *= 0.92; olay(.parca(.kivilcim, y.konum, 3, s.renk)); if e { olay(.simsek([V(y.konum.x + zar.ara(-20, 20), -20), y.konum], .beyaz)); for z in yakin(y.konum, 42 * g.alan) where z !== y { vur(z, d.hasar * 0.5, s) } } }
+            olay(.simsek(yol, Silah.simsek.renk)); var once = burun
+            for y in vurulan { vur(y, h, s, yon: (y.konum - once).birim); once = y.konum; h *= 0.92; olay(.parca(.kivilcim, y.konum, 3, s.renk)); if e { olay(.simsek([V(y.konum.x + zar.ara(-20, 20), -20), y.konum], .beyaz)); for z in yakin(y.konum, 42 * g.alan) where z !== y { vur(z, d.hasar * 0.5, s) } } }
         case .alev: for i in 0..<n { let k = (Double(i) - orta) * 0.42, m = at(s, L, b, k + zar.ara(-0.13, 0.13), d, r: d.alan); m.sure = d.sure * (e ? 1.25 : 1); m.hiz *= zar.ara(0.85, 1.1) }
         case .hilal: for i in 0..<n { let k = Double(i) - orta, m = at(s, L, b, k * 0.36, d, r: d.alan); m.sure = 4; m.donus = 14 }
         case .cam: for i in 0..<n { let h = dusmanlar.isEmpty ? V(o.konum.x, 200) : kalabalik(d.alan, i), u = max(b.uzak(h), 40), m = at(s, L, b, 0, d, r: 9); m.yer = h; m.hiz = (h - b).birim * max(d.hiz, u / 0.9); m.sure = u / m.hiz.boy; m.donus = 8 }
@@ -61,7 +61,7 @@ extension Oyun {
     private func testereAdim(_ d: SilahDeger, _ e: Bool, _ dt: Double) {
         testereAci += d.hiz * dt; let ic = e ? d.adet / 2 : d.adet
         for i in 0..<d.adet { let dis = i >= ic, n = dis ? d.adet - ic : ic, a = (dis ? -testereAci * 0.8 : testereAci) + Double(dis ? i - ic : i) * 2 * .pi / Double(n); testereler.append(o.konum + V.aci(a, dis ? d.alan * 1.6 : d.alan)) }
-        for x in dusmanlar where x.testereSogu <= 0 && !x.gizli { if testereler.contains(where: { x.degiyor($0, 15) }) { x.testereSogu = d.aralik; vur(x, d.hasar, .testere); if x.boss == nil { x.itme += (x.konum - o.konum).birim * 60 } } }
+        for x in dusmanlar where x.testereSogu <= 0 && !x.gizli { if testereler.contains(where: { x.degiyor($0, 15) }) { x.testereSogu = d.aralik; vur(x, d.hasar, .testere); if x.boss == nil { x.it((x.konum - o.konum).birim * 70) } } }
     }
     private func serapAdim(_ d: SilahDeger, _ e: Bool, _ dt: Double, _ atesli: Bool) {
         let var_ = isinlar.filter { $0.tur == .oyuncu || $0.tur == .oyuncuEvrim }
@@ -129,14 +129,15 @@ extension Oyun {
         }
         if ayar.gemi == .kor, m.silah != .alev { d.yanik = max(d.yanik, 1); d.yanikHasar = max(d.yanikHasar, m.hasar * 0.35) }
         if ayar.gemi == .engerek, m.silah != .zehir { d.zehir = max(d.zehir, 1.5); d.zehirHasar = max(d.zehirHasar, m.hasar * 0.3) }
-        if m.silah != .alev { olay(.parca(.kivilcim, m.konum, 1, m.silah.renk)) }
-        if d.boss == nil, m.silah != .alev { d.itme += m.hiz.birim * (m.silah == .sacma ? 26 : m.silah == .mizrak ? 60 : 9) }
-        vur(d, m.hasar, m.silah, m.konum); if m.delme <= 0 { m.olu = true } else { m.delme -= 1 }
+        let yon = m.hiz.birim
+        if m.silah != .alev { olay(.isabet(m.konum, yon, m.silah.renk, false)) }
+        if d.boss == nil, m.silah != .alev { d.it(yon * (m.silah == .sacma ? 34 : m.silah == .mizrak ? 90 : 20)) }
+        vur(d, m.hasar, m.silah, m.konum, yon: yon); if m.delme <= 0 { m.olu = true } else { m.delme -= 1 }
     }
     private func patlat(_ m: Mermi) {
         m.olu = true; olay(.patlama(m.konum, m.alan * 1.1, m.silah.renk)); if m.alan > 40 { olay(.halka(m.konum, m.alan, m.silah.renk)) }; olay(.ses(.patlamaKucuk))
         if m.silah == .cam { olay(.parca(.cam, m.konum, 7, m.silah.renk)) }
-        for d in yakin(m.konum, m.alan) { vur(d, m.hasar, m.silah) }
+        for d in yakin(m.konum, m.alan) { let y = (d.konum - m.konum).birim; if d.boss == nil { d.it(y * 80) }; vur(d, m.hasar, m.silah, yon: y) }
         guard m.evrim, m.tur == 0 else { return }
         for i in 0..<3 {
             if m.silah == .fuze { let y = Mermi(.fuze, true, m.konum, .aci(Double(i) * 2.1 + zar.bir(), 260), m.hasar * 0.45, r: 6); y.alan = m.alan * 0.6; y.donus = 7; y.sure = 1.4; y.tur = 1; y.olcek = 0.6; if mermiler.count < 260 { mermiler.append(y) } }
