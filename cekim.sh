@@ -13,4 +13,5 @@ BEKLE=9 cek 18-kanyon -zengin -kosu 1 -dalga 4 -bot -silahlar sacma:3
 BEKLE=7 cek 19-kanyon-dev -zengin -kosu 1 -dalga 8 -bot -silahlar gunes:3
 BEKLE=7 cek 1a-tanri -zengin -kosu 8 -dalga 8 -bot -silahlar mizrak:4
 BEKLE=5 cek 20-kart -zengin -kosu 2 -pencere kart; BEKLE=6 cek 21-bolge -zengin -kosu 1 -pencere bolge; BEKLE=5 cek 22-duraklat -zengin -kosu 1 -pencere duraklat; BEKLE=7 cek 23-sonuc -zengin -kosu 1 -pencere sonuc
+BEKLE=11 cek 24-ust-uste-kart -zengin -kosu 0 -pencere ustuste; BEKLE=11 cek 25-eski-kilit -zengin -kosu 0 -pencere ustuste -eskikart
 cek 30-kayit-duruyor

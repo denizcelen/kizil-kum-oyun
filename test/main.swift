@@ -22,3 +22,15 @@ if kip == "kayit" {
     var a = KosuAyari(); a.acikSilahlar = Silah.allCases; a.tohum = 3; let o = Oyun(a), bot = Bot(o, 0.95, 5); while o.zaman < 900 { if case .bolge = o.evre { break }; if case .bitti = o.evre { break }; bot.adim(); o.adim(1 / 60) }
     o.sonrakiBolge(); let y = try! JSONDecoder().decode(YarimKosu.self, from: JSONEncoder().encode(o.yarim)), d = Oyun(devam: y); precondition(d.seviye == o.seviye && d.silahlar.count == o.silahlar.count && d.bolge == o.bolge, "yarım koşu"); for _ in 0..<600 { d.adim(1 / 60) }; print("KAYIT GECTI", d.bolge, d.seviye)
 }
+if kip == "kart" { // kart ekranı: her yeni takım yeni numara almalı; kapanır kapanmaz (0,18 sn solma içinde) açılanları sayar
+    var ac = 0, hizli = 0, bossSonrasi = 0
+    for s in 1...12 { var a = KosuAyari(); a.acikSilahlar = Silah.allCases; a.tohum = UInt64(s); let o = Oyun(a), bot = Bot(o, 0.95, UInt64(s) &+ 9); var kapandi = -9.0, bossOldu = -99.0, no = o.kartNo, devVar = false
+        while o.zaman < 700 { if case .bitti = o.evre { break }; if case .bolge = o.evre { o.sonrakiBolge() }
+            let once: Bool; if case .kart = o.evre { once = true } else { once = false }
+            if !once { bot.adim(); o.adim(1 / 60) }; if devVar, o.dev == nil { bossOldu = o.zaman }; devVar = o.dev != nil
+            if case .kart(let l) = o.evre { precondition(o.kartNo != no, "yeni kartta numara değişmedi"); no = o.kartNo; ac += 1; if o.zaman - kapandi < 0.18 { hizli += 1; if o.zaman - bossOldu < 8 { bossSonrasi += 1 } }
+                if o.yeniden > 0 { o.yenidenCek(); precondition(o.kartNo != no, "yeniden çekmede numara değişmedi"); no = o.kartNo }
+                o.kartSec(s % l.count); if case .oynuyor = o.evre { kapandi = o.zaman } }
+            o.olaylar.removeAll(keepingCapacity: true); o.silinen.removeAll(keepingCapacity: true) } }
+    print("KART GECTI: \(ac) ekran, \(hizli) tanesi 0,18 sn içinde yeniden açıldı (\(bossSonrasi) tanesi boss sonrası)")
+}

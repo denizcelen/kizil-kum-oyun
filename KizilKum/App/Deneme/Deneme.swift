@@ -18,6 +18,8 @@ import SwiftUI
                 if let w = arg("-dalga"), let w = Int(w) { o.dalga = w - 1 }; o.o.can = o.o.enCan }
         }
         if arg("-pencere") == "kart" { d.kartlar = [KartSecenek(tur: .silah(.gunes), seviye: 10), KartSecenek(tur: .silah(.simsek), seviye: 1), KartSecenek(tur: .pasif(.kritik), seviye: 2)]; Task { try? await Task.sleep(for: .seconds(2)); d.oyun?.evre = .kart(d.kartlar) } }
+        // Boss sonrası gibi: kart ekranı kapanır kapanmaz yenisi gelir, 6 kez. Sonunda oyun sürüyor olmalı
+        if arg("-pencere") == "ustuste" { Task { try? await Task.sleep(for: .seconds(2)); var n = 0; while n < 6, let o = d.oyun { if case .oynuyor = o.evre, o.bekleyenKart == 0 { o.bekleyenKart = 1; n += 1 }; try? await Task.sleep(for: .milliseconds(30)) } } }
         if arg("-pencere") == "bolge" { Task { try? await Task.sleep(for: .seconds(2)); d.oyun?.evre = .bolge(BolgeOzeti(bolge: .kanyon, yildiz: 3, altin: 312, puan: 18450, oldur: 143, enKombo: 61, sure: 168, sonraki: .vaha)) } }
         if arg("-pencere") == "duraklat" { Task { try? await Task.sleep(for: .seconds(2)); d.duraklat() } }
         if arg("-pencere") == "sonuc" { Task { try? await Task.sleep(for: .seconds(2)); d.birak() } }

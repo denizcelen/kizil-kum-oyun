@@ -8,7 +8,7 @@ struct OyunPencereleri: View {
             switch depo.pencere {
             case .yok: EmptyView()
             case .duraklat: DuraklatPenceresi().transition(.opacity)
-            case .kart: KartEkrani().transition(.opacity)
+            case .kart: KartEkrani().id(depo.kartNo).transition(.opacity) // id şart: solarken yeni kart gelirse eski ekran "seçilmiş" hâliyle dirilip kilitleniyordu
             case .bolge: if let z = depo.ozet { BolgeSonu(z: z).transition(.opacity) }
             }
             MOnayKati(durum: durum)
@@ -77,8 +77,6 @@ private struct KartEkrani: View {
     @State private var girdi = false
     @State private var hazir = false
     @State private var secilen: Int?
-    /// Artınca ekran baştan girer (üst üste seviye, yeniden çekme)
-    @State private var tur = 0
     private var evrimVar: Bool { depo.kartlar.contains(where: \.evrim) }
     var body: some View {
         ZStack {
@@ -95,7 +93,7 @@ private struct KartEkrani: View {
             }.frame(maxWidth: 420).padding(.horizontal, 18).opacity(girdi ? 1 : 0)
         }
         .accessibilityAddTraits(.isModal)
-        .task(id: tur) { await gir() }
+        .task { await gir() }
     }
     private func kart(_ i: Int, _ k: KartSecenek) -> some View {
         let gecikme = sade ? 0 : Double(i) * 0.06
@@ -115,14 +113,17 @@ private struct KartEkrani: View {
         if evrimVar { Ses.ortak.cal(.gucHazir) }
         await mBekle(0.35) // yanlış dokunuş kilidi
         if !Task.isCancelled { hazir = true }
+        #if targetEnvironment(simulator)
+        if hazir, Deneme.arg("-pencere") == "ustuste" { sec(0) }
+        #endif
     }
     private func sec(_ i: Int) {
         guard hazir, secilen == nil, depo.kartlar.indices.contains(i) else { return }
         secilen = i; Ses.ortak.cal(.dugme) // seçim sesini motor çalar
         if depo.kartlar[i].evrim { Titresim.basari() } else { Titresim.orta() }
-        Task { await mBekle(0.17); depo.kartSec(i); if depo.pencere == .kart { tur += 1 } }
+        Task { await mBekle(0.17); depo.kartSec(i) }
     }
-    private func yeniden() { guard hazir, secilen == nil else { return }; hazir = false; Ses.ortak.cal(.kart); depo.yenidenCek(); tur += 1 }
+    private func yeniden() { guard hazir, secilen == nil else { return }; hazir = false; Ses.ortak.cal(.kart); depo.yenidenCek() }
 }
 
 private struct KartYuzu: View {

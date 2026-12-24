@@ -25,6 +25,8 @@ final class Oyun {
     /// Simurg vb. için kalan hak
     var simurg = 0, yeniden = 0
     var seviye = 1, xp = 0.0, bekleyenKart = 0
+    /// Her yeni kart takımında artar: kart ekranı buna bakıp baştan kurulur
+    private(set) var kartNo = 0
     var ozel = 0.0 { didSet { if ozel >= 100, oldValue < 100 { olay(.ses(.gucHazir)); olay(.titre(1)) } } }
     var puan = 0, altin = 0, kombo = 0, enKombo = 0, komboSure = 0.0
     var say: [String: Int] = [:]
@@ -111,6 +113,7 @@ final class Oyun {
     // MARK: kartlar
     static let silahYuvasi = 5, kartYuvasi = 6
     func kartUret() -> [KartSecenek] {
+        kartNo += 1
         var h: [(KartSecenek, Double)] = []
         for s in silahlar where s.seviye < 10 { h.append((KartSecenek(tur: .silah(s.tur), seviye: s.seviye + 1), s.seviye >= 6 ? 4.2 : 3.2)) }
         if silahlar.count < Self.silahYuvasi { let l = ayar.acikSilahlar.filter { s in !silahlar.contains { $0.tur == s } }, w = (silahlar.count < 3 ? 8.0 : 4.0) / Double(max(l.count, 1)); for s in l { h.append((KartSecenek(tur: .silah(s), seviye: 1), w)) } }
