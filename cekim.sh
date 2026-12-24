@@ -14,4 +14,8 @@ BEKLE=7 cek 19-kanyon-dev -zengin -kosu 1 -dalga 8 -bot -silahlar gunes:3
 BEKLE=7 cek 1a-tanri -zengin -kosu 8 -dalga 8 -bot -silahlar mizrak:4
 BEKLE=5 cek 20-kart -zengin -kosu 2 -pencere kart; BEKLE=6 cek 21-bolge -zengin -kosu 1 -pencere bolge; BEKLE=5 cek 22-duraklat -zengin -kosu 1 -pencere duraklat; BEKLE=7 cek 23-sonuc -zengin -kosu 1 -pencere sonuc
 BEKLE=11 cek 24-ust-uste-kart -zengin -kosu 0 -pencere ustuste
+# Yarım koşu: oynarken öldür, ana sayfada DEVAM ET, sonra sürdür
+BEKLE=14 cek 40-sonsuz-kapanmadan -zengin -mod sonsuz -kosu 0 -dalga 3 -bot; BEKLE=4 cek 41-ana-devam -zengin -seciliMod sonsuz; BEKLE=3 cek 42-sonsuz-devam -zengin -devam -bot
+# İlk dalgadan önce arkaya at, sonra öldür: açılışta kart ekranı gelmemeli (arkaya geçiş kaydı çalışmazsa gelir)
+BEKLE=3 cek 43-arkaya-atmadan -zengin -kosu 1 -dalga 3 -pencere hemen; xcrun simctl launch "$SIM" com.apple.Preferences > /dev/null; sleep 3; BEKLE=3 cek 44-arkadan-devam -zengin -devam
 cek 30-kayit-duruyor

@@ -106,7 +106,7 @@ private struct OynaDugmesi: View {
     @Environment(MenuDurum.self) private var durum
     @Environment(\.accessibilityReduceMotion) private var sade
     @State private var nefes = false
-    private var devam: YarimKosu? { mod == .sefer ? depo.yarim : nil }
+    private var devam: YarimKosu? { depo.yarim?.ayar.mod == mod ? depo.yarim : nil }
     private var acik: Bool { depo.p.acik(mod) }
     private var alt: String? {
         if !acik { return nil }
@@ -118,7 +118,7 @@ private struct OynaDugmesi: View {
             MDugme(renk: acik ? MR.altin : MR.tas, kose: 16, derin: 6, ses: acik ? .dugme : .hata, eylem: oyna) { yuz }
                 .scaleEffect(nefes ? 1.018 : 1).animation(sade ? nil : .easeInOut(duration: 0.95).repeatForever(autoreverses: true), value: nefes)
             if devam != nil {
-                MDugme(renk: MR.tas, kose: 14, derin: 6) { depo.sayfa = .sefer } icerik: { Text("Yeni\nsefer").metin(15, satir: 2).multilineTextAlignment(.center).frame(width: 72, height: 62) }
+                MDugme(renk: MR.tas, kose: 14, derin: 6) { if mod == .sefer { depo.sayfa = .sefer } else { depo.baslat(mod, .kumul, durum) } } icerik: { Text(mod == .sefer ? "Yeni\nsefer" : "Yeni\nkoşu").metin(15, satir: 2).multilineTextAlignment(.center).frame(width: 72, height: 62) }
             }
         }.onAppear { if !sade { nefes = true } }
     }

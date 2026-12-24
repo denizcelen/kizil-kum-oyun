@@ -37,6 +37,9 @@ final class Oyun {
     var dalgaDarbe = 0, bolgeHasar = 0.0, bolgeBas = (altin: 0, puan: 0, oldur: 0, zaman: 0.0)
     var bitisSayaci = -1.0, bolgeler: [String: Int] = [:], sonDesen = -1, ritim = 0
     private var bitti = false, kazandi = false
+    /// Son kayıt noktası; her yenisinde noktaNo artar, Depo buna bakıp diske yazar
+    private(set) var nokta: YarimKosu?, noktaNo = 0
+    private var devBitti = false
     var testereAci = 0.0
 
     init(_ a: KosuAyari) {
@@ -49,6 +52,7 @@ final class Oyun {
         o.can = o.enCan
         bekleyenKart = min(k, 3) + a.gel(.baslangic); bolgeBasla()
         if bekleyenKart > 0 { evre = .kart(kartUret()) }
+        noktaAl()
     }
     init(devam y: YarimKosu) {
         ayar = y.ayar; zar = Zar(y.ayar.tohum &+ UInt64(y.sonuc.puan) &+ 77); bolge = y.bolge
@@ -58,9 +62,25 @@ final class Oyun {
         seviye = y.seviye; xp = y.xp; puan = y.sonuc.puan; altin = y.sonuc.altin; say = y.sonuc.say; bolgeler = y.sonuc.bolgeler; enKombo = say["kombo"] ?? 0
         yeniden = y.yeniden; simurg = y.simurg; bolgeSayisi = y.sonuc.bolgeler.count; zaman = Double(say["sure"] ?? 0); toplamDalga = say["dalga"] ?? 0
         guncelleGuc(); o.can = max(y.can, 1); ozel = y.ozel; bolgeBasla()
+        if let k = y.yer {
+            dalga = k.dalga; bolgeSayisi = k.bolgeSayisi; bekleyenKart = k.bekleyenKart; o.kalkan = k.kalkan; kombo = k.kombo; komboSure = k.komboSure; zaman = k.zaman; bolgeHasar = k.bolgeHasar; bitisSayaci = k.bitisSayaci
+            bolgeBas = (k.basAltin, k.basPuan, k.basOldur, k.basZaman); zar = k.zar
+            for e in k.esyalar { let x = EsyaV(e.tur, e.konum, e.deger); x.cekiliyor = true; esyalar.append(x) }
+            if let z = k.ozet { evre = .bolge(z) } else if let l = k.kartlar { kartNo += 1; evre = .kart(l) }
+        }
+        noktaAl()
+    }
+    /// Düşmansız an mı (dalga arası, dev sonrası, bölge sonu ekranı): koşu ancak burada kayıpsız saklanır
+    private var sakin: Bool { if case .bitti = evre { return false }; if case .bolge = evre { return true }; return dev == nil && dusmanlar.isEmpty && (ara > 0 || bitisSayaci >= 0) }
+    private func noktaAl() { nokta = yarim; noktaNo += 1 }
+    /// Uygulama arkaya geçerken saklanacak hâl: sakinse şu an, dalga ortasıysa o dalganın başı
+    var saklanacak: YarimKosu? { if case .bitti = evre { return nil }; return sakin ? yarim : nokta }
+    private var yer: KosuYeri {
+        var k = KosuYeri(dalga: dalga, bolgeSayisi: bolgeSayisi, bekleyenKart: bekleyenKart, kalkan: o.kalkan, kombo: kombo, komboSure: komboSure, zaman: zaman, bolgeHasar: bolgeHasar, bitisSayaci: bitisSayaci, basAltin: bolgeBas.altin, basPuan: bolgeBas.puan, basOldur: bolgeBas.oldur, basZaman: bolgeBas.zaman, zar: zar, esyalar: esyalar.filter { !$0.olu }.map { .init(tur: $0.tur, konum: $0.konum, deger: $0.deger) })
+        if case .kart(let l) = evre { k.kartlar = l }; if case .bolge(let z) = evre { k.ozet = z }; return k
     }
     var yarim: YarimKosu {
-        YarimKosu(ayar: ayar, bolge: bolge, silahlar: Dictionary(uniqueKeysWithValues: silahlar.map { ($0.tur.rawValue, $0.seviye) }), kartlar: Dictionary(uniqueKeysWithValues: kartlar.map { ($0.key.rawValue, $0.value) }), can: o.can, seviye: seviye, xp: xp, sonuc: sonuc, ozel: ozel, yeniden: yeniden, simurg: simurg)
+        YarimKosu(ayar: ayar, bolge: bolge, silahlar: Dictionary(uniqueKeysWithValues: silahlar.map { ($0.tur.rawValue, $0.seviye) }), kartlar: Dictionary(uniqueKeysWithValues: kartlar.map { ($0.key.rawValue, $0.value) }), can: o.can, seviye: seviye, xp: xp, sonuc: sonuc, ozel: ozel, yeniden: yeniden, simurg: simurg, yer: yer)
     }
     var sonuc: KosuSonucu {
         var k = KosuSonucu(); k.mod = ayar.mod; k.gemi = ayar.gemi; k.zorluk = ayar.zorluk; k.puan = puan; k.altin = altin; k.bolgeler = bolgeler; k.kazandi = kazandi
@@ -172,6 +192,7 @@ final class Oyun {
         else { evre = .bolge(z); sonrakiBolge(); if ayar.mod == .avcilar { bekleyenKart += 3 } }
     }
     private func dalgaBasla() {
+        noktaAl()
         dalga += 1; toplamDalga += 1; dalgaZaman = 0; dalgaDarbe = 0; takvim = []; diziler = []
         if dalga >= Self.dalgaSayisi { devGetir() } else { olay(.pano("Dalga \(dalga)", "")); olay(.ses(.dalga)); dalgaKur() }
     }
@@ -190,6 +211,7 @@ final class Oyun {
         if komboSure > 0 { komboSure -= dt; if komboSure <= 0 { kombo = 0 } }
         if o.can <= 0 { olum() }
         else if bekleyenKart > 0, bitisSayaci < 0 || bitisSayaci > 0.6 { olay(.ses(.kart)); evre = .kart(kartUret()) }
+        if devBitti, sakin { devBitti = false; noktaAl() }
     }
     private func dalgaAdim(_ dt: Double) {
         if bitisSayaci >= 0 { bitisSayaci -= dt; if bitisSayaci < 0 { bitisSayaci = -1; bolgeBitti() }; return }
@@ -313,7 +335,7 @@ final class Oyun {
         for _ in 0..<14 { esya(.altin, d.konum + V(zar.ara(-70, 70), zar.ara(-40, 40)), Double(3 + kademe)) }
         for _ in 0..<6 { esya(.cevher2, d.konum + V(zar.ara(-70, 70), zar.ara(-40, 40)), 4) }
         for _ in 0..<3 { esya(.hurma, d.konum + V(zar.ara(-70, 70), 0)) }
-        esya(.sandik, d.konum); bitisSayaci = 4.2
+        esya(.sandik, d.konum); bitisSayaci = 4.2; devBitti = true
     }
     func yakin(_ p: V, _ r: Double) -> [DusmanV] { dusmanlar.filter { !$0.olu && !$0.gizli && $0.aralik(p) < r } }
     func enYakin(_ p: V, _ r: Double = 9999, disi: [DusmanV] = []) -> DusmanV? {

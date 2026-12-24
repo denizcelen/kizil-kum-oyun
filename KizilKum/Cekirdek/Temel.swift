@@ -22,7 +22,7 @@ struct V: Equatable, Codable {
 }
 
 /// Tohumlu rastgele (aynı tohum = aynı koşu; günlük koşu ve testler için).
-struct Zar: RandomNumberGenerator {
+struct Zar: RandomNumberGenerator, Codable {
     private var s: UInt64
     init(_ tohum: UInt64) { s = tohum &* 0x9E3779B97F4A7C15 | 1 }
     mutating func next() -> UInt64 {

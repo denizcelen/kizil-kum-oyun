@@ -36,11 +36,12 @@ extension Depo {
         get { Bolge(rawValue: UserDefaults.standard.string(forKey: Self.anahtar) ?? "") ?? .kumul }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: Self.anahtar) }
     }
-    /// Yarım sefer varsa önce sorar, sonra başlatır
+    /// Yarım koşu varsa önce sorar, sonra başlatır
     func baslat(_ mod: Mod, _ bolge: Bolge = .kumul, _ durum: MenuDurum) {
         let yap = { [self] in sonBolge = bolge; basla(mod, bolge: bolge) }
         guard let y = yarim else { yap(); return }
-        durum.onay = MOnay(baslik: "Yarım seferin var", metin: "\(y.bolge.ad) bölgesinde bekleyen seferin silinir.", evet: "Yeni koşu başlat", yap: yap)
+        let sefer = y.ayar.mod == .sefer
+        durum.onay = MOnay(baslik: sefer ? "Yarım seferin var" : "Yarım koşun var", metin: sefer ? "\(y.bolge.ad) bölgesinde bekleyen seferin silinir." : "\(y.ayar.mod.ad): \(y.bolge.ad) bölgesinde bekleyen koşun silinir.", evet: "Yeni koşu başlat", yap: yap)
     }
     func surdurSefer() { if let y = yarim { sonBolge = y.bolge }; devamEt() }
     @discardableResult func harca(_ islem: (inout Profil) -> Bool) -> Bool {

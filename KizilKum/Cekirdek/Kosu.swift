@@ -39,5 +39,19 @@ struct KartSecenek: Codable, Equatable, Identifiable {
 
 struct BolgeOzeti: Codable { var bolge: Bolge, yildiz: Int, altin: Int, puan: Int, oldur: Int, enKombo: Int, sure: Int, sonraki: Bolge? }
 
-/// Bölge aralarında saklanan yarım sefer ("Kaldığın yerden devam")
-struct YarimKosu: Codable { var ayar: KosuAyari, bolge: Bolge, silahlar: [String: Int], kartlar: [String: Int], can: Double, seviye: Int, xp: Double, sonuc: KosuSonucu, ozel: Double, yeniden: Int, simurg: Int }
+/// Saklanan yarım koşu ("Kaldığın yerden devam"). Her modda, düşmansız anlarda alınır.
+struct YarimKosu: Codable { var ayar: KosuAyari, bolge: Bolge, silahlar: [String: Int], kartlar: [String: Int], can: Double, seviye: Int, xp: Double, sonuc: KosuSonucu, ozel: Double, yeniden: Int, simurg: Int
+    /// Bölge içindeki yer. Eski kayıtta yoktur (nil): koşu bölgenin başından sürer
+    var yer: KosuYeri? }
+
+/// Koşunun bölge içindeki yeri: biten dalga, bekleyen kartlar, yerde kalan eşyalar, zarın durumu
+struct KosuYeri: Codable {
+    struct EsyaKaydi: Codable { var tur: Esya, konum: V, deger: Double }
+    var dalga: Int, bolgeSayisi: Int, bekleyenKart: Int, kalkan: Int, kombo: Int, komboSure: Double, zaman: Double, bolgeHasar: Double, bitisSayaci: Double
+    var basAltin: Int, basPuan: Int, basOldur: Int, basZaman: Double
+    var zar: Zar, esyalar: [EsyaKaydi]
+    /// Açık kart ekranı (nil = kapalı): kapatıp açmak kartları değiştirmez
+    var kartlar: [KartSecenek]?
+    /// Açık bölge sonu ekranı
+    var ozet: BolgeOzeti?
+}

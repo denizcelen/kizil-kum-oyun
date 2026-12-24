@@ -16,7 +16,7 @@ struct KizilKumApp: App {
                 }
                 .onChange(of: depo.p.ayar) { _, _ in uygula() }
         }
-        .onChange(of: evre) { _, y in if y != .active { depo.duraklat(); depo.kaydet() } }
+        .onChange(of: evre) { _, y in if y != .active { depo.duraklat(); depo.yarimSakla(); depo.kaydet() } }
     }
     private func uygula() { Ses.ortak.ayarla(depo.p.ayar); Titresim.acik = depo.p.ayar.titresim }
 }

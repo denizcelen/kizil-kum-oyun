@@ -34,3 +34,44 @@ if kip == "kart" { // kart ekranı: her yeni takım yeni numara almalı; kapanı
             o.olaylar.removeAll(keepingCapacity: true); o.silinen.removeAll(keepingCapacity: true) } }
     print("KART GECTI: \(ac) ekran, \(hizli) tanesi 0,18 sn içinde yeniden açıldı (\(bossSonrasi) tanesi boss sonrası)")
 }
+if kip == "yarim" { // kapat-aç: her modda rastgele anlarda "iOS kapattı", diskten okunan kayıtla sürer. Kullanım: yarim [mod]
+    func ayni(_ a: YarimKosu, _ b: YarimKosu) -> Bool { // konum dışında birebir; can yuvarlaması için küçük pay
+        let x = a.yer!, y = b.yer!
+        return a.ayar.mod == b.ayar.mod && a.ayar.kural == b.ayar.kural && a.bolge == b.bolge && a.silahlar == b.silahlar && a.kartlar == b.kartlar && abs(a.can - b.can) < 0.01 && a.seviye == b.seviye && abs(a.xp - b.xp) < 1e-6 && abs(a.ozel - b.ozel) < 1e-6 && a.yeniden == b.yeniden && a.simurg == b.simurg
+            && a.sonuc.altin == b.sonuc.altin && a.sonuc.puan == b.sonuc.puan && a.sonuc.bolgeler == b.sonuc.bolgeler && a.sonuc.say == b.sonuc.say
+            && x.dalga == y.dalga && x.bolgeSayisi == y.bolgeSayisi && x.bekleyenKart == y.bekleyenKart && x.kalkan == y.kalkan && x.kombo == y.kombo && x.zaman == y.zaman && x.bitisSayaci == y.bitisSayaci && x.basAltin == y.basAltin && x.esyalar.count == y.esyalar.count && x.kartlar == y.kartlar && x.ozet?.bolge == y.ozet?.bolge
+    }
+    func diskten(_ y: YarimKosu) -> YarimKosu { try! JSONDecoder().decode(YarimKosu.self, from: JSONEncoder().encode(y)) }
+    for m in Mod.allCases where A.count < 3 || A[2] == m.rawValue {
+        var kapanma = 0, sakinde = 0, kartta = 0, ozette = 0, devSonrasi = 0, enIleri = 0, biten = 0
+        for s in 1...6 {
+            var a = KosuAyari(); a.mod = m; a.tohum = UInt64(s); a.acikSilahlar = Silah.allCases; a.atolye = ["govde": 10, "zirh": 10, "namlu": 6]; if m == .gunluk { a.kural = Kural.allCases[s % Kural.allCases.count] }
+            var o = Oyun(a), bot = Bot(o, 0.95, UInt64(s) &+ 9), z = Zar(UInt64(s) &* 31), sonraki = z.ara(0, 20), gecen = 0.0, no = o.noktaNo
+            while gecen < 1500 { gecen += 1 / 60
+                if case .bitti = o.evre { biten += 1; precondition(o.saklanacak == nil, "biten koşu saklandı"); break }
+                if gecen >= sonraki { sonraki = gecen + z.ara(3, 45); kapanma += 1
+                    let y = o.saklanacak!, d = Oyun(devam: diskten(y)), k = y.yer!
+                    precondition(ayni(y, d.yarim), "\(m) \(s): açılan koşu saklanandan farklı"); precondition(d.muzik == o.muzik || o.dev != nil, "müzik")
+                    precondition(y.sonuc.altin <= o.altin && y.sonuc.puan <= o.puan && k.dalga >= o.dalga - 1 && k.bolgeSayisi == o.bolgeSayisi && d.kademe == o.kademe, "\(m) \(s): bir dalgadan çok kayıp ya da fazladan kazanç")
+                    if o.dusmanlar.isEmpty, o.dev == nil, k.dalga == o.dalga { sakinde += 1; precondition(y.sonuc.puan == o.puan && y.sonuc.altin == o.altin, "sakin anda kayıp") }
+                    if k.bitisSayaci >= 0 { devSonrasi += 1 }
+                    if case .kart(let l) = d.evre { kartta += 1; if case .kart(let e) = o.evre, k.kartlar != nil { precondition(l == e, "kartlar değişti") } }
+                    if case .bolge = d.evre { ozette += 1 }
+                    o = d; bot = Bot(o, 0.95, UInt64(kapanma) &+ 9); no = o.noktaNo; continue }
+                if case .bolge = o.evre { if z.sans(0.02) { o.sonrakiBolge() }; continue }
+                if case .kart = o.evre, !z.sans(0.02) { continue } // ekran bir süre açık kalsın
+                bot.adim(); o.adim(1 / 60); o.olaylar.removeAll(keepingCapacity: true); o.silinen.removeAll(keepingCapacity: true)
+                if o.noktaNo != no { no = o.noktaNo; precondition(o.nokta!.yer != nil, "nokta") }
+            }
+            enIleri = max(enIleri, o.bolgeSayisi)
+        }
+        precondition(kapanma > 20 && sakinde > 0 && kartta > 0 && enIleri > 0, "\(m): deneme zayıf kaldı"); if m == .sefer { precondition(ozette > 0, "bölge sonu ekranında kapanma denenmedi") }
+        print("YARIM GECTI \(m): \(kapanma) kapatma (\(sakinde) dalga arası, \(kartta) kart ekranı, \(devSonrasi) dev sonrası, \(ozette) bölge sonu), en ileri \(enIleri) bölge, \(biten)/6 koşu sona vardı")
+    }
+    // Önceki sürümün yazdığı gerçek kayıt (55d8e46): açılmalı, bölge başından sürmeli
+    let eski = try! JSONDecoder().decode(YarimKosu.self, from: Data(#"""
+{"ayar":{"acikSilahlar":["gunes","sacma","fuze","simsek","alev","hilal","testere","cam","ayaz","zehir","serap","hortum","sahin","mizrak"],"atolye":{"govde":10,"namlu":6,"zirh":10},"bolge":"kumul","gemi":"sahin","mod":"sefer","silah":"gunes","tohum":1,"ustalik":{},"zorluk":1},"bolge":"kanyon","can":180,"kartlar":{"hasar":1,"zirh":1},"ozel":96.70000000000007,"seviye":7,"silahlar":{"ayaz":1,"gunes":4,"sacma":1},"simurg":0,"sonuc":{"altin":235,"bolgeler":{"kumul":3},"gemi":"sahin","kazandi":false,"mod":"sefer","puan":4254,"say":{"altin":235,"b.ejder":1,"boss":1,"d.akbaba":9,"d.kirpi":38,"d.tilki":53,"dalga":8,"guc":1,"hasarsiz":2,"hurma":29,"kart":7,"kombo":28,"oldur":100,"s.ayaz":5,"s.gunes":82,"s.sacma":6,"s.sahin":8,"sandik":1,"seviye":7,"sure":125,"tuzak":25},"zorluk":1},"xp":21.644936122059104,"yeniden":1}
+"""#.utf8)), e = Oyun(devam: eski)
+    precondition(eski.yer == nil && e.bolge == eski.bolge && e.dalga == 0 && e.seviye == eski.seviye && e.altin == eski.sonuc.altin && e.silahlar.count == eski.silahlar.count && e.bolgeSayisi == 1, "eski kayıt")
+    let bot = Bot(e, 0.95, 5); while e.zaman < Double(eski.sonuc.say["sure"]!) + 30, !{ if case .bitti = e.evre { return true }; return false }() { bot.adim(); e.adim(1 / 60) }; precondition(e.dalga > 0, "eski kayıt sürmedi"); print("ESKI KAYIT GECTI", e.bolge, "dalga", e.dalga)
+}
