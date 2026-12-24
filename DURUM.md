@@ -15,5 +15,5 @@ Gerçek telefon, müzik ve efektler kulakla, titreşim, pil.
 - Sağlam IPA yayımlanmadan son rötuş yapma.
 
 ## Geçmiş
-- 2026-12-24 · Oyun `eski-repo/kizilkum`'dan bu repoya taşındı. Derleme numarası 100'den devam eder (telefondaki sürümün üstüne kurulabilsin).
+- 2026-12-24 · Oyun `eski-repo/kizilkum`'dan bu repoya taşındı. Derleme numarası 100'den devam eder (telefondaki sürümün üstüne kurulabilsin). Bu repodaki ilk Mac derlemesi PASS (sürüm 101, 25 ekran görüntüsü).
 - 2026-12-24 · İlk sürüm: 14 silah + evrim, 9 gemi, 9 bölge, 10 boss; 165 Blender görseli; benzetimde 58–60 fps; 108 kip × zorluk × bölge × gemi bot denemesi çökmeden geçti.
