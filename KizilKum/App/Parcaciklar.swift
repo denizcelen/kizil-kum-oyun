@@ -45,6 +45,12 @@ final class Efektler: SKNode {
             case .alevParca: ekle(e, k, CGVector(dx: .random(in: -16...16), dy: .random(in: 30...80)), 0.4, 0.6, 0.15, r, isik: true, z: 2)
             default: ekle(e, k, yon(60...210), .random(in: 0.4...0.8), 1, 0.6, e == .kum || e == .damla ? r : .white, don: .random(in: -10...10), cek: -320, z: 2) } }
     }
+    /// Kıl payı kaçış: merminin geçtiği yandan kopan kıvılcımlar ve gemiye çekilen parıltı
+    func siyirma(_ m: CGPoint, _ g: CGPoint) {
+        let u = max(hypot(m.x - g.x, m.y - g.y), 1), n = CGVector(dx: (m.x - g.x) / u, dy: (m.y - g.y) / u), k = CGPoint(x: g.x + n.dx * 17, y: g.y + n.dy * 17), r = UIColor(red: 0.75, green: 0.97, blue: 1, alpha: 1)
+        for i in 0..<4 { let s = CGFloat(i) - 1.5; ekle(.kivilcim, k, CGVector(dx: n.dx * 60 - n.dy * s * 34, dy: n.dy * 60 + n.dx * s * 34 + 90), .random(in: 0.16...0.28), 0.75, 0.15, r, surt: 2, isik: true, z: 6) }
+        ekle(.parilti, k, CGVector(dx: -n.dx * 55, dy: -n.dy * 55), 0.30, 0.8, 0.2, r, don: 4, a: 0.9, isik: true, z: 6)
+    }
     func simsek(_ n: [CGPoint], _ r: UIColor) {
         guard n.count > 1 else { return }
         for i in 1..<n.count { let a = n[i - 1], b = n[i], u = hypot(b.x - a.x, b.y - a.y), m = max(2, Int(u / 26)); var o = a

@@ -125,8 +125,10 @@ final class Sahne: SKScene {
             switch m.silah { case .alev: s.setScale(m.r / 13 * (m.evrim ? 0.40 : 0.66) * q); s.alpha = min(m.evrim ? 0.34 : 0.42, m.sure * 3) /* evrimde üç kol üst üste biniyor: yalnız görüntü küçük, vuruş alanı aynı */; s.zRotation = m.yas * 5 + m.konum.x; case .hilal: s.setScale(m.r / 15 * 0.9 * q); case .cam: s.setScale(m.olcek * q); case .sahin: s.setScale((m.tur == 9 ? 1.2 : 0.55) * q); case .fuze: s.setScale(m.olcek * q); default: break }
         }
         for m in oyun.dmermiler {
-            let s: SKSpriteNode; if let g = m.gorsel as? SKSpriteNode { s = g } else { s = al("dm." + m.tur.rawValue, 34) { DusmanMermiResim.al(m.tur) }; m.gorsel = s }
-            s.position = p(m.konum); s.zRotation = [.kum, .kemik, .sargi].contains(m.tur) ? m.yas * 6 : -m.aci; oynat(s, m.yas); s.setScale((1 + 0.08 * sin(m.yas * 14)) * k(m.konum))
+            let s: SKSpriteNode; if let g = m.gorsel as? SKSpriteNode { s = g } else { s = al("dm." + m.tur.rawValue, 34) { DusmanMermiResim.al(m.tur) }; if s.children.isEmpty { s.addChild(yerIzi(m.tur)) }; m.gorsel = s }
+            // Çapa merminin başıdır: vuran yer görünen yerdir. Namludan küçük çıkıp büyür.
+            let a = m.tur == .kemik ? m.yas * 7 + m.konum.x * 0.03 : -m.aci; s.position = p(m.konum); s.zRotation = a; oynat(s, m.yas + m.konum.x * 0.01); s.setScale((0.45 + 0.55 * min(m.yas / 0.16, 1)) * k(m.konum))
+            if let g = s.children.first { g.position = CGPoint(x: 9 * cos(a) - 26 * sin(a), y: -9 * sin(a) - 26 * cos(a)) }
         }
         for e in oyun.esyalar {
             let s: SKSpriteNode; if let g = e.gorsel as? SKSpriteNode { s = g } else { s = al("y." + e.tur.rawValue, 12) { EsyaResim.al(e.tur) }; e.gorsel = s }
@@ -136,6 +138,11 @@ final class Sahne: SKScene {
         for x in oyun.tuzaklar { tuzak(x) }
         for a in oyun.alanlar { alan(a) }
         for i in oyun.isinlar { isin(i) }
+    }
+    /// Merminin zemindeki izi: ışıyan türler yere ışık vurur, katılar gölge düşürür
+    private func yerIzi(_ m: DusmanMermi) -> SKSpriteNode {
+        let (d, _, _) = Dokular.ortak.tek("e.yerisik") { EfektResim.al(.parlama) }, s = SKSpriteNode(texture: d), isik = [.kor, .simsek, .zehir, .buz].contains(m)
+        s.size = isik ? CGSize(width: 54, height: 42) : CGSize(width: 30, height: 22); s.blendMode = isik ? .add : .alpha; s.color = isik ? m.dagilma.1.ui : UIColor(red: 0.07, green: 0.02, blue: 0.1, alpha: 1); s.colorBlendFactor = 1; s.alpha = isik ? 0.30 : 0.55; s.zPosition = -32; return s
     }
     private func diz(_ l: [V], _ n: inout [SKSpriteNode], _ ad: String, _ z: CGFloat, _ r: () -> Resim) {
         if let f = n.first, f.name != ad { n.forEach { $0.removeFromParent() }; n = [] }
@@ -204,6 +211,7 @@ final class Sahne: SKScene {
             case .sayi(let k, let n, let kr): efekt.sayi(p(k), n, kr)
             case .yazi(let s, let k, let r): efekt.yazi(s, p(k), r.ui)
             case .simsek(let l, let r): efekt.simsek(l.map(p), r.ui)
+            case .siyirma(let m, let g): efekt.siyirma(p(m), p(g))
             case .sarsinti(let g): sarsinti = max(sarsinti, g * 0.55)
             case .titre(let n): if depo.p.ayar.titresim { n >= 3 ? Titresim.agir() : n == 2 ? Titresim.orta() : Titresim.hafif() }
             case .pano(let a, let b): hud.pano(a, b)

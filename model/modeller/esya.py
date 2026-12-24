@@ -1,4 +1,4 @@
-"""Toplanan eşyalar (y_) ve düşman mermileri (dm_)."""
+"""Toplanan eşyalar (y_). Düşman mermileri: ../dmermi.py"""
 from gemi import *
 from kit import *
 B = math.pi/2
@@ -122,46 +122,5 @@ def y_sandik(f):
     tas((0, -.73, -.1), .2, sc, al, (1, .6, 1)); yaprak((0, -.72, .08), (0, -.2, -1), (0, -1, 0), .62, .24, al, .3, 0, .8, .35, .06, .3); tas((0, -.8, -.14), .13, sc, al, (1, .6, 1))
     don_(0, 'z', (-.3, 0)); D.objects['don'].rotation_euler[2] = .3
 
-# ---- düşman mermileri: koyu kenar + parlak pembe/beyaz öz, −y'ye gider ----
-def _dm(): return dict(o=oz('dmo', 0xFFFFFF, 0xFFD0EC, 0xFF4AA4, 0xF01070, guc=1.0, us=.75), p=nur('dmp', 0xFF2E90, .95), b=nur('dmb', 0xFFF0F8, 1), k=tem('dmk', 0x7A1038, .3, .25, 0xFFA0C8, isi=.2, koyu=.8))
-def _kontur(k, r, m, o=1.24): kure(A(k)-A((0, -.42, .91))*r*.7, r*o, m)  # kameraya göre arkada koyu çember
-def _kab(L, r, m, n=6, y0=-.1, ac=.22, eks=0): # özü saran koyu kabuk plakaları
-    for i in range(n): a = i/n*6.2832+eks; d = A((math.cos(a), 0, math.sin(a))); yaprak(d*r+(0, y0, 0), d*ac+A((0, 1, 0)), d, L, r*.62, m, .4, .12, 1, .3, .05, .3)
-def dm_kum(f):
-    m = _dm(); s = tem('s', 0xF0A038, .1, .35, 0xFFE8B0, isi=.25, koyu=.9); K = (0, -.45, 0); kure(K, .56, m['o']); _kontur(K, .56, m['k'])
-    for i, (x, L) in enumerate(((-.42, 1.3), (0, 1.85), (.42, 1.45))): boynuz([(x, -.3, -.12), (x*1.35, .15, -.1), (x*.95, .45+L*.2, 0), (x*.3+.12, -.3+L, 0)], .27, s if i != 1 else m['k'], halka=3, uc=(0, 0)); boynuz([(x*.8, -.1, .25), (x*1.0, .3, .25), (x*.6, .2+L*.6, .2)], .12, s, uc=(0, 0))
-    for x, y, r in ((-.72, .35, .11), (.75, .1, .13), (.5, 1.2, .1), (-.35, 1.25, .08)): cevher((x, y, 0), r, r*1.5, s, 5, (.4, 1, .3), kose=0)
-def dm_diken(f):
-    m = _dm(); al = tem('y', 0x3A8A48, 0, .35, 0xD8FFB0, isi=.12, koyu=.8); yaprak((0, 1.0, 0), (0, -1, 0), (0, 0, 1), 2.35, .3, m['k'], .5, 0, 1.1, .4, .08, .4); yaprak((0, .7, .16), (0, -1, 0), (0, 0, 1), 1.75, .17, m['p'], .5, 0, 1.1, .4, .05, 0); yaprak((0, .5, .24), (0, -1, 0), (0, 0, 1), 1.25, .08, m['b'], .5, 0, 1.1, .4, .04, 0)
-    for i in (-1, 1):
-        for y in (.1, .55, .95): yaprak((i*.18, y, 0), (i*1, .75, 0), (0, 0, 1), .62, .13, al if y > .3 else m['k'], .4, 0, 1, .3, .05, .4)
-def dm_zehir(f):
-    m = _dm(); ys = oz('ys', 0xFFFFFF, 0xD8FF70, 0x58E018, 0x1C8A10, guc=.95, us=.7); kd = tem('kd', 0x14502C, .2, .25, 0x90FFB0, isi=.3, kat=1); K = (0, -.42, 0); kure(K, .6, ys); _kontur(K, .6, kd); boynuz([(0, -.35, -.35), (.12, .5, -.2), (-.12, 1.4, 0)], .62, kd, uc=(0, 0)); boynuz([(0, -.1, .1), (.1, .5, .1), (-.08, 1.1, .1)], .4, ys, uc=(0, 0))
-    kure((0, -.52, .46), .3, m['o'], (1, 1, .6))
-    for x, y, r in ((.6, .5, .17), (-.6, .62, .14), (.38, 1.1, .11)): kure((x, y, .1), r, ys); _kontur((x, y, .1), r, kd, 1.35)
-def dm_kor(f):
-    m = _dm(); al = alevm('al', (0xFFF0A0, 0xFFA010, 0xFF4A00, 0xB01000), .3, 1.6, (0, -.4, 0), .85); kure((0, -.42, 0), .5, m['o']); _kontur((0, -.42, 0), .5, m['k']); ks = tem('ks', 0x5A3A50, .4, .25, 0xFFB0A0, 0xFF5A00, 2)
-    for i in range(6): a = i/6*6.2832; d = A((math.cos(a), 0, math.sin(a))); yaprak(d*.3+(0, -.3, 0), d*.32+A((0, 1, 0)), d, 1.75-.35*(i % 2), .27, al, .4, .15, 1.1, .4, .04, .2)
-    for i in range(5): a = i/5*6.2832+.3; d = A((math.cos(a), 0, math.sin(a))); yaprak(d*.42+(0, -.55, 0), d*.35+A((0, 1, 0)), d, .85, .24, ks, .5, .1, 1, .3, .06, .3)
-def dm_buz(f):
-    m = _dm(); b = tasma('b', 0x1070F0, 0xB0F0FF, .4); cevher((0, -.05, 0), .52, 1.35, b, 6, (0, -1, 0), us=.25); yaprak((0, .75, .36), (0, -1, -.06), (0, 0, 1), 1.75, .17, m['p'], .6, 0, 1.1, .4, .05, 0); yaprak((0, .5, .45), (0, -1, -.06), (0, 0, 1), 1.2, .08, m['b'], .6, 0, 1.1, .4, .05, 0)
-    for i in (-1, 1): cevher((i*.45, .3, -.05), .23, .85, b, 5, (i*.4, -1, 0), kose=.012); cevher((i*.38, .95, -.05), .18, .6, b, 5, (i*.7, .7, 0), kose=.012); yaprak((i*.2, .9, -.2), (i*.45, -1, 0), (0, 0, 1), 1.7, .3, m['k'], .3, 0, 1, .4, .06, .3)
-def dm_kemik(f):
-    m = _dm(); k = tem('km', 0xF8E4BC, 0, .35, 0xFFFFFF, isi=.14, koyu=.9); g = Govde().boru((0, -.75, 0), (0, .75, 0), .2, .2, 0xFFFFFF, .15)
-    for y in (-1, 1): [g.elips((i*.24, y*.9, 0), (.29, .3, .24), 0xFFFFFF, .1) for i in (-1, 1)]
-    g.kur('g', k, ((-.7, -1.4, -.4), (.7, 1.4, .4)), 90)
-    for y in (-.32, 0, .32): halka((0, y, 0), .25, .085, m['p'], (B, 0, 0), n=32)
-    for i in (-1, 1): [yaprak((i*.18, y, 0), (i*1, -.8, 0), (0, 0, 1), .55, .14, m['k'], .4, 0, 1, .3, .06, .4) for y in (-.4, .35)]
-    don_(0); D.objects['ust'].rotation_euler = (0, 0, .6)
-def dm_simsek(f):
-    m = _dm(); s = nur('s', 0xB050FF, .95); P = [(.15, 1.3), (-.35, .3), (.12, .3), (-.2, -1.35), (.42, -.02), (-.02, -.02), (.52, 1.05)]
-    for o, z, mm, kl in ((1.42, -.12, m['k'], .1), (1.12, .0, m['p'], .08), (.66, .1, m['b'], .06)): c = A((.08, .1)); levha([tuple(c+(A(p)-c)*(o if o < 1 else 1)+(0, 0)) for p in P] if o <= 1 else [tuple(c+(A(p)-c)*(1+(o-1)*.55)+np.sign(A(p)-c)*(o-1)*.22) for p in P], z, kl, mm, .02, ayna=False)
-    for i, (x, y) in enumerate(((-.62, .75), (.72, -.45), (-.6, -.55))): cevher((x, y, 0), .11, .24, m['p'], 4, (0, 1, 0), kose=0)
-def dm_sargi(f):
-    m = _dm(); k = tem('sr', 0xF4DCA8, 0, .6, 0xFFFFFF, isi=.2, koyu=.85); K = (0, -.5, 0); kure(K, .55, m['o']); _kontur(K, .55, m['k'], 1.32)
-    for y, r, e in ((-.72, .5, .35), (-.3, .6, -.3), (.05, .48, .3)): halka((0, y, 0), r, .085, k, (B+e*.4, e, 0), (1, 1, 1.6))
-    for j, (x, L, a) in enumerate(((-.28, 1.25, .02), (.02, 1.6, .02), (.3, 1.15, -.04))): P = A([(x+a*t*L+.11*math.sin(t*6+j*1.7), .05+t*L, .06*math.cos(t*5+j)) for t in np.linspace(0, 1, 9)]); [ag('serit', [tuple(p+(q*w*.17*(1-t**2.2)+q*.004, 0, z)) for p, t in zip(P, np.linspace(0, 1, 9)) for q, z in ((-1, 0), (1, 0), (1, .06), (-1, .06))], [(4*n+c, 4*n+(c+1) % 4, 4*n+4+(c+1) % 4, 4*n+4+c) for n in range(8) for c in range(4)]+[(3, 2, 1, 0), (32, 33, 34, 35)], mm).location.__setitem__(2, h) for w, mm, h in ((1, k, 0), (1.6, m['k'], -.08))]
 _Y = lambda g=2.7, kare=1, egim=34, kay=(0, 0): dict(egim=egim, kare=kare, px=110, genis=g, kaydir=kay, ana=1.75, isik=((1, .6, .3), (.5, .7, 1)), ornek=48)
-_M = lambda g=3.0, kay=(0, 0): dict(egim=25, kare=1, px=80, genis=g, kaydir=kay, ana=1.75, isik=((1, .5, .7), (.7, .5, 1)), ornek=48)
-AYAR = {'y_cevher1': _Y(2.9, 8), 'y_cevher2': _Y(2.9, 8), 'y_cevher3': _Y(3.2, 8), 'y_altin': _Y(2.6, 8), 'y_hurma': _Y(2.8, kay=(0, .55)), 'y_matara': _Y(2.8), 'y_miknatis': _Y(2.8, kay=(0, .1)), 'y_bomba': _Y(3.0, kay=(0, .2)), 'y_kalkan': _Y(2.7), 'y_sandik': _Y(3.1, kay=(0, .1)),
-        'dm_kum': _M(3.0, (0, .3)), 'dm_diken': _M(3.0, (0, -.05)), 'dm_zehir': _M(2.8, (0, .2)), 'dm_kor': _M(2.9, (0, .3)), 'dm_buz': _M(3.1), 'dm_kemik': _M(3.0), 'dm_simsek': _M(3.4), 'dm_sargi': _M(3.0, (0, .3))}
+AYAR = {'y_cevher1': _Y(2.9, 8), 'y_cevher2': _Y(2.9, 8), 'y_cevher3': _Y(3.2, 8), 'y_altin': _Y(2.6, 8), 'y_hurma': _Y(2.8, kay=(0, .55)), 'y_matara': _Y(2.8), 'y_miknatis': _Y(2.8, kay=(0, .1)), 'y_bomba': _Y(3.0, kay=(0, .2)), 'y_kalkan': _Y(2.7), 'y_sandik': _Y(3.1, kay=(0, .1))}

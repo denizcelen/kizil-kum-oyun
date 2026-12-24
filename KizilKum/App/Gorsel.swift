@@ -2,8 +2,8 @@ import SpriteKit
 
 /// Paketteki 3D basımlar: Gorsel/<ad>.webp (kareler yan yana) + gorsel.json. Adı olmayan görselde çağıran vektör çizime döner.
 final class Gorsel: @unchecked Sendable {
-    struct Bilgi: Decodable { let kare: Int, w: Double, h: Double, isik: Bool? }
-    struct Kayit { let kareler: [SKTexture], boy: CGSize, isik: Bool; var orta: SKTexture { kareler[kareler.count / 2] } }
+    struct Bilgi: Decodable { let kare: Int, w: Double, h: Double, isik: Bool?, capa: Double? }
+    struct Kayit { let kareler: [SKTexture], boy: CGSize, isik: Bool, capa: CGFloat; var orta: SKTexture { kareler[kareler.count / 2] } }
     static let ortak = Gorsel()
     let tablo: [String: Bilgi]
     private var dokular: [String: Kayit] = [:], resimler: [String: UIImage] = [:]
@@ -21,7 +21,7 @@ final class Gorsel: @unchecked Sendable {
         kilit.lock(); if let v = dokular[ad] { kilit.unlock(); return v }; kilit.unlock()
         guard let b = tablo[ad], let g = dosya(ad) else { return nil }
         let t = SKTexture(cgImage: g), n = max(b.kare, 1), l = n == 1 ? [t] : (0..<n).map { SKTexture(rect: CGRect(x: Double($0) / Double(n), y: 0, width: 1 / Double(n), height: 1), in: t) }
-        let v = Kayit(kareler: l, boy: CGSize(width: b.w, height: b.h), isik: b.isik ?? false); kilit.lock(); dokular[ad] = v; kilit.unlock(); return v
+        let v = Kayit(kareler: l, boy: CGSize(width: b.w, height: b.h), isik: b.isik ?? false, capa: b.capa ?? 0.5); kilit.lock(); dokular[ad] = v; kilit.unlock(); return v
     }
     /// Menüler için tek kare
     func resim(_ ad: String, _ i: Int? = nil) -> UIImage? {

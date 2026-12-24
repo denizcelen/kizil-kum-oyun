@@ -69,6 +69,8 @@ enum Denge {
     static func bolgeHasar(_ i: Int) -> Double { 1 + Double(i) * 0.085 }
     static let bossCan: [Boss: Double] = [.ejder: 1500, .kanat: 1650, .uckobra: 1900, .mamut: 2100, .firavun: 2100, .kale: 2350, .aykurdu: 2200, .obsidyen: 2600, .tanri: 3300, .serap: 2400]
     static let zorCan = [0.72, 1.0, 1.5], zorHasar = [0.6, 1.0, 1.45], zorAtis = [1.3, 1.0, 0.8], zorMermi = [0.82, 1.0, 1.14]
+    /// Sıyırma: mermi bu kadar yakından geçip vurmazsa özel güç dolar (hurma 4 verir); arka arkaya sayılmasın diye kısa ara
+    static let siyirmaUzaklik = 30.0, siyirmaGuc = 2.0, siyirmaAra = 0.12
     /// L. seviyeden L+1'e gereken deneyim
     static func xpGerek(_ L: Int) -> Double { 7 + Double(L) * 2.5 + pow(Double(L), 1.55) * 0.30 }
 

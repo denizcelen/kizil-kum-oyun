@@ -3,7 +3,7 @@ import json, glob, os, sys, math; from PIL import Image, ImageFilter, ImageEnhan
 B = os.path.dirname(os.path.abspath(__file__)); H = B+'/../KizilKum/Gorsel/'; S = '/opt/b3d/son/'; os.makedirs(H, exist_ok=True)
 eski = {l.split()[0]: tuple(map(float, l.split()[1:3])) for l in open(B+'/olcu.txt') if l[0] != 'r' and l[:2] != 'n '}
 KAT = {'d': 1.42, 'g': 1.22, 'y': 1.22, 'dm': 1.02, 't': 1.18, 'te': 1.18, 'b': 1.04}
-OZEL = {'e_halka': 78, 'e_parlama': 84, 'e_kivilcim': 7, 'e_parilti': 26, 'e_alevParca': 19, 'e_damla': 9, 'e_kum': 7, 'e_yildirimUc': 34, 'e_duman': 46, 'e_tasParca': 15, 'e_kemikParca': 14, 'e_buzKirik': 13, 'e_cam': 14, 'm_fuze': 22, 'm_hilal': 58, 'm_testere': 46, 'm_cam': 34, 'm_sahin': 40, 'dm_kum': 26, 'dm_diken': 22, 'dm_kemik': 28, 'dm_sargi': 28, 'y_altin': 20, 't_cit': 40}
+OZEL = {'e_halka': 78, 'e_parlama': 84, 'e_kivilcim': 7, 'e_parilti': 26, 'e_alevParca': 19, 'e_damla': 9, 'e_kum': 7, 'e_yildirimUc': 34, 'e_duman': 46, 'e_tasParca': 15, 'e_kemikParca': 14, 'e_buzKirik': 13, 'e_cam': 14, 'm_fuze': 22, 'm_hilal': 58, 'm_testere': 46, 'm_cam': 34, 'm_sahin': 40, 'y_altin': 20, 't_cit': 40}
 tablo = {}; top = 0
 if os.path.exists(H+'gorsel.json') and '--ek' in sys.argv: tablo = json.load(open(H+'gorsel.json'))
 def yaz(ad, im, kal): global top; im.save(H+ad+'.webp', quality=kal, alpha_quality=92, method=4); top += os.path.getsize(H+ad+'.webp')
@@ -21,7 +21,7 @@ for f in sorted(glob.glob(S+'*.png')):
     if ad in OZEL: ph *= OZEL[ad]/pw; pw = OZEL[ad]
     ek = 2.0 if on not in ('si', 'k') else 2.2; W = min(round(pw*ek), w) if 'pt' not in j or ad in OZEL else min(round(pw*2), w); Hh = max(round(W*h/w), 1)
     if (W, Hh) != (w, h): K = [x.resize((W, Hh), Image.LANCZOS) for x in K]
-    y = Image.new('RGBA', (W*n, Hh)); [y.paste(x, (i*W, 0)) for i, x in enumerate(K)]; yaz(ad, y, 88 if on in ('b', 'd', 'g', 'si', 'k') else 84); tablo[ad] = dict(kare=n, w=round(pw, 1), h=round(ph, 1), **({'isik': True} if j.get('isik') else {}))
+    y = Image.new('RGBA', (W*n, Hh)); [y.paste(x, (i*W, 0)) for i, x in enumerate(K)]; yaz(ad, y, 88 if on in ('b', 'd', 'g', 'si', 'k') else 84); tablo[ad] = dict(kare=n, w=round(pw, 1), h=round(ph, 1), **({'isik': True} if j.get('isik') else {}), **({'capa': j['capa']} if 'capa' in j else {}))
 KIS = {'kanyon': (.95, 1.05), 'vaha': (.85, .85), 'cam': (.85, .92), 'firtina': (.85, .78), 'gece': (.85, .80)}  # doygunluk, parlaklık: yaratıklar öne çıksın
 TEPE = [int(v if v < 105 else 105 + (v - 105) * .45) for v in range(256)] * 3  # parlak noktalar mermi sanılmasın
 for f in sorted(glob.glob(S+'z_*.jpg')):

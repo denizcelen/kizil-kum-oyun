@@ -11,6 +11,9 @@
 - Makine 4 çekirdek ve paylaşılıyor: aynı anda en çok 2 basım süreci çalıştır, modelleri `xargs -P 2` ile paralelle. Uzun beklemeyi arka planda yap.
 - Commit/push YAPMA, başka dosyaya dokunma. Rapor: biten adlar, bakıp beğenmediklerin, dürüst eksikler.
 
+## Düşman mermileri (`dmermi.py`)
+Blender değil, numpy: `python dmermi.py [ad…]` (numpy, pillow, scipy yeter) → `paketle.py --ek`. Mermi neyden yapıldıysa öyle görünür (taş, kristal, damla, kemik…); ortak pembe top yok. Baş net ve tam çapada durur (`gorsel.json` `capa`), çünkü vuran yer orasıdır; kuyruk yumuşak ve zararsızdır. Oyuncunun turuncu mermisinden ve birbirinden silüetle ayrılır.
+
 ## Gözler: her türün KENDİ gözü (Deniz'in açık isteği: "hepsine aynı gözü verme, yalnız renk değiştirme")
 Araçlar: `goz(k, yon, r, renk, kapak, acik, bebek, egim, boy, alt, iri)` · `yanan_goz` (kafatası/maske oyuğunda kor) · `tas_goz` (altın çerçeveli Mısır kakması). Renk, bebek, kapak kesimi, boy, sayı ve yerleşim türe göre DEĞİŞİR; göz yüzün tasarımının parçasıdır (yüz plakası onu çerçeveler), sonradan yapıştırılmış durmaz.
 | Tür | Göz |

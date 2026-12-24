@@ -41,6 +41,9 @@ final class Oyun {
     private(set) var nokta: YarimKosu?, noktaNo = 0
     private var devBitti = false
     var testereAci = 0.0
+    /// Kıl payı kaçılan mermi (yalnız ölçüm için) ve sonrakine kalan ara
+    private(set) var siyirma = 0
+    private var siyirmaAra = 0.0
 
     init(_ a: KosuAyari) {
         ayar = a; zar = Zar(a.tohum); bolge = a.bolge
@@ -235,7 +238,7 @@ final class Oyun {
         func t<T: Varlik>(_ l: inout [T]) { if l.contains(where: { $0.olu }) { silinen.append(contentsOf: l.lazy.filter { $0.olu }.map { $0 as Varlik }); l.removeAll { $0.olu } } }
         t(&dusmanlar); t(&mermiler); t(&dmermiler); t(&esyalar); t(&tuzaklar); t(&alanlar); t(&isinlar)
     }
-    func dmermiSil(altinla: Bool = false) { for m in dmermiler { m.olu = true; olay(.parca(.kum, m.konum, 1, Renk(0xFFD9A0))) } }
+    func dmermiSil(altinla: Bool = false) { for m in dmermiler { m.olu = true; olay(.parca(m.tur.dagilma.0, m.konum, 1, m.tur.dagilma.1)) } }
 
     // MARK: oyuncu
     /// Parmağın hareketi kadar gemi hedefi kayar
@@ -383,17 +386,24 @@ final class Oyun {
 
     // MARK: düşman mermileri, alanlar, ışınlar
     private func dmermiAdim(_ dt: Double) {
-        let zirh = o.zirhli > 0 || o.atilim > 0
+        let zirh = o.zirhli > 0 || o.atilim > 0; siyirmaAra -= dt
         for m in dmermiler where !m.olu {
             m.yas += dt; if m.donus > 0, m.yas < 3 { let a = aciFarki(m.hiz.yon, (o.konum - m.konum).yon); m.hiz = m.hiz.don(kis(a, -m.donus * dt, m.donus * dt)) }
-            m.hiz += m.ivme * dt; m.konum += m.hiz * dt; m.aci = m.hiz.yon - .pi / 2
+            m.hiz += m.ivme * dt; m.konum += m.hiz * (dt * m.tur.akis(m.yas)); m.aci = m.hiz.yon - .pi / 2
             if m.sekme > 0, m.konum.x < 6 || m.konum.x > Ekran.en - 6 { m.sekme -= 1; m.hiz.x *= -1; m.konum.x = kis(m.konum.x, 6, Ekran.en - 6) }
             if m.konum.x < -40 || m.konum.x > Ekran.en + 40 || m.konum.y > Ekran.boy + 30 || m.konum.y < -120 || m.yas > 14 { m.olu = true; continue }
             if m.konum.uzak2(o.konum) < (m.r + (zirh ? 34 : 8.5)) * (m.r + (zirh ? 34 : 8.5)) {
                 m.olu = true; if zirh { olay(.parca(.kivilcim, m.konum, 2, Renk(0xFFE3A8))); continue }
+                olay(.parca(m.tur.dagilma.0, m.konum, 5, m.tur.dagilma.1))
                 if yarala(m.hasar, m.konum) { if m.tur == .buz { o.yavas = 1.3; olay(.ses(.buz)) } }
-            }
+            } else if !m.siyirdi, !zirh { siyir(m) }
         }
+    }
+    /// Mermi gemiyi geçmeye başladığı anda hâlâ çok yakınsa kıl payı kaçılmıştır
+    private func siyir(_ m: DMermi) {
+        let f = o.konum - m.konum; guard f.boy2 < Denge.siyirmaUzaklik * Denge.siyirmaUzaklik, f.x * m.hiz.x + f.y * m.hiz.y <= 0 else { return }
+        m.siyirdi = true; guard o.dokunulmaz <= 0, o.can > 0, siyirmaAra <= 0 else { return }
+        siyirmaAra = Denge.siyirmaAra; siyirma += 1; ozel = min(100, ozel + Denge.siyirmaGuc * g.ozel); olay(.siyirma(m.konum, o.konum)); olay(.titre(1))
     }
     private func alanAdim(_ dt: Double) {
         for a in alanlar {

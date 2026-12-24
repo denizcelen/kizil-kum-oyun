@@ -16,7 +16,7 @@ final class Mermi: Varlik {
 }
 
 final class DMermi: Varlik {
-    let tur: DusmanMermi; var hasar: Double, ivme = V.sifir, donus = 0.0, sekme = 0
+    let tur: DusmanMermi; var hasar: Double, ivme = V.sifir, donus = 0.0, sekme = 0, siyirdi = false
     init(_ t: DusmanMermi, _ k: V, _ v: V, _ h: Double) { tur = t; hasar = h; super.init(k); hiz = v; r = 5; aci = v.yon - .pi / 2 }
 }
 
@@ -84,5 +84,5 @@ enum Olay {
     case ses(SesTuru), atis(Silah, Bool)
     case patlama(V, Double, Renk), parca(Efekt, V, Int, Renk), halka(V, Double, Renk)
     case sayi(V, Int, Bool), yazi(String, V, Renk)
-    case simsek([V], Renk), sarsinti(Double), titre(Int), pano(String, String), bolge(Bolge), beyaz(Renk), yavasla(Double)
+    case simsek([V], Renk), siyirma(V, V), sarsinti(Double), titre(Int), pano(String, String), bolge(Bolge), beyaz(Renk), yavasla(Double)
 }

@@ -17,7 +17,7 @@ final class Dokular: @unchecked Sendable {
     /// Bütün parçalar tek dokuda (mermi, efekt, zemin)
     func tek(_ ad: String, olcek k: Double? = nil, sinir s: (V, V)? = nil, _ r: () -> Resim) -> (SKTexture, CGSize, CGPoint) {
         kilit.lock(); if let v = tekli[ad] { kilit.unlock(); return v }; kilit.unlock()
-        if s == nil, let a = Gorsel.ad(ad), let g = Gorsel.ortak.al(a) { let b = ad.hasSuffix(".true") && !a.hasSuffix("_2") ? 1.3 : 1, v = (g.orta, CGSize(width: g.boy.width * b, height: g.boy.height * b), CGPoint(x: 0.5, y: 0.5)); kilit.lock(); tekli[ad] = v; kilit.unlock(); return v }
+        if s == nil, let a = Gorsel.ad(ad), let g = Gorsel.ortak.al(a) { let b = ad.hasSuffix(".true") && !a.hasSuffix("_2") ? 1.3 : 1, v = (g.orta, CGSize(width: g.boy.width * b, height: g.boy.height * b), CGPoint(x: 0.5, y: g.capa)); kilit.lock(); tekli[ad] = v; kilit.unlock(); return v }
         let r = r(), s = s ?? r.sinir, o = k ?? olcek, en = max(ceil((s.1.x - s.0.x) * o), 1), boy = max(ceil((s.1.y - s.0.y) * o), 1)
         guard let c = CGContext(data: nil, width: Int(en), height: Int(boy), bitsPerComponent: 8, bytesPerRow: 0, space: Cizici.uzay, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return (SKTexture(), .zero, .zero) }
         c.translateBy(x: 0, y: boy); c.scaleBy(x: o, y: -o); c.translateBy(x: -s.0.x, y: -s.0.y)

@@ -61,7 +61,18 @@ enum Esya: String, Icerik {
     var aciklama: String { ["Deneyim verir.", "Bolca deneyim.", "Çok deneyim.", "Hangarda harcanır.", "Özel gücünü doldurur.", "Can verir.", "Yerdeki her şeyi çeker.", "Ekranı temizler.", "Bir vuruşu yutar.", "Boss ganimeti."][sira] }
 }
 
-enum DusmanMermi: String, CaseIterable, Codable { case kum, diken, zehir, kor, buz, kemik, simsek, sargi }
+enum DusmanMermi: String, CaseIterable, Codable { case kum, diken, zehir, kor, buz, kemik, simsek, sargi
+    /// Çıkıştan sonraki hız eğrisi. Fırlatılan ağır şeyler hızlı çıkıp havada yavaşlar; damla ve kor toparlanıp gelir; sivri olanlar gerilip fırlar. Ortalama hız aynı kalır.
+    func akis(_ yas: Double) -> Double {
+        let (ilk, son, sure) = switch self { case .kum, .kemik, .sargi: (1.30, 0.95, 0.60); case .zehir, .kor: (0.60, 1.05, 0.50); case .diken, .buz, .simsek: (0.35, 1.08, 0.50) }
+        let t = min(max(yas / sure, 0), 1); return ilk + (son - ilk) * t * t * (3 - 2 * t)
+    }
+    /// Çarpınca ya da silinince neye dağılır
+    var dagilma: (Efekt, Renk) {
+        switch self { case .kum: (.kum, Renk(0xF0B868)); case .diken: (.kum, Renk(0xC4DC80)); case .zehir: (.damla, Renk(0xA8F040)); case .kor: (.alevParca, Renk(0xFF8A48))
+        case .buz: (.buzKirik, Renk(0xBFE8FF)); case .kemik: (.kemikParca, Renk(0xEDE6D2)); case .simsek: (.kivilcim, Renk(0xD8A0FF)); case .sargi: (.toz, Renk(0xD8CBA6)) }
+    }
+}
 
 /// Koşu içinde seviye atlayınca seçilen pasif kartlar (her biri 5 seviye)
 enum Kart: String, Icerik {

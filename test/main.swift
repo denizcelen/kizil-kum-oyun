@@ -12,7 +12,7 @@ func kos(_ a: KosuAyari, _ b: Double, _ tohum: UInt64, enUzun: Double = 3600) ->
         precondition(o.o.konum.x.isFinite && o.o.can.isFinite && o.o.konum.x >= 0 && o.o.konum.x <= 375, "oyuncu bozuk")
         precondition(o.dusmanlar.count < 200 && o.dmermiler.count <= 150, "taşma")
     }
-    satir.append("SON \(o.bolge.rawValue) d\(o.dalga) sv\(o.seviye) \(Int(o.zaman))sn altın\(o.altin) puan\(o.puan) enMermi\(enCokMermi) uzunDalga\(Int(enUzunDalga)) " + o.eldekiler.map { "\($0.ad) \($0.seviye)" }.joined(separator: ", ")); return (o, satir)
+    satir.append("SON \(o.bolge.rawValue) d\(o.dalga) sv\(o.seviye) \(Int(o.zaman))sn altın\(o.altin) puan\(o.puan) enMermi\(enCokMermi) sıyırma\(o.siyirma) uzunDalga\(Int(enUzunDalga)) " + o.eldekiler.map { "\($0.ad) \($0.seviye)" }.joined(separator: ", ")); return (o, satir)
 }
 let A = CommandLine.arguments, kip = A.count > 1 ? A[1] : "denge"
 if kip == "sefer" { var a = KosuAyari(); a.acikSilahlar = Silah.allCases; if A.count > 3 { a.bolge = Bolge.allCases[Int(A[3])!] }; for s in 1...3 { print("—", s); kos(a, Double(A[2])!, UInt64(s)).1.forEach { print("  ", $0) } } }
@@ -46,7 +46,7 @@ if kip == "yarim" { // kapat-aç: her modda rastgele anlarda "iOS kapattı", dis
     func diskten(_ y: YarimKosu) -> YarimKosu { try! JSONDecoder().decode(YarimKosu.self, from: JSONEncoder().encode(y)) }
     for m in Mod.allCases where A.count < 3 || A[2] == m.rawValue {
         var kapanma = 0, sakinde = 0, kartta = 0, ozette = 0, devSonrasi = 0, enIleri = 0, biten = 0
-        for s in 1...6 {
+        for s in 1...16 {
             var a = KosuAyari(); a.mod = m; a.tohum = UInt64(s); a.acikSilahlar = Silah.allCases; a.atolye = ["govde": 10, "zirh": 10, "namlu": 6]; if m == .gunluk { a.kural = Kural.allCases[s % Kural.allCases.count] }
             var o = Oyun(a), bot = Bot(o, 0.95, UInt64(s) &+ 9), z = Zar(UInt64(s) &* 31), sonraki = z.ara(0, 20), gecen = 0.0, no = o.noktaNo
             while gecen < 1500 { gecen += 1 / 60
@@ -68,7 +68,7 @@ if kip == "yarim" { // kapat-aç: her modda rastgele anlarda "iOS kapattı", dis
             enIleri = max(enIleri, o.bolgeSayisi)
         }
         precondition(kapanma > 20 && sakinde > 0 && kartta > 0 && enIleri > 0, "\(m): deneme zayıf kaldı"); if m == .sefer { precondition(ozette > 0, "bölge sonu ekranında kapanma denenmedi") }
-        print("YARIM GECTI \(m): \(kapanma) kapatma (\(sakinde) dalga arası, \(kartta) kart ekranı, \(devSonrasi) dev sonrası, \(ozette) bölge sonu), en ileri \(enIleri) bölge, \(biten)/6 koşu sona vardı")
+        print("YARIM GECTI \(m): \(kapanma) kapatma (\(sakinde) dalga arası, \(kartta) kart ekranı, \(devSonrasi) dev sonrası, \(ozette) bölge sonu), en ileri \(enIleri) bölge, \(biten)/16 koşu sona vardı")
     }
     // Önceki sürümün yazdığı gerçek kayıt (55d8e46): açılmalı, bölge başından sürmeli
     let eski = try! JSONDecoder().decode(YarimKosu.self, from: Data(#"""

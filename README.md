@@ -8,11 +8,11 @@
 | `KizilKum/Gorsel/` | 3D basımlar (WebP) + `gorsel.json` (kare sayısı, nokta boyu). Elle düzenlenmez |
 | `KizilKum/Resimler/` | Eski vektör çizimler: basımı olmayan nesnede yedek; çarpma daireleri de buradan |
 | `KizilKum/Ses/` | Müzik ve efektler, telefonda üretilir (dosya yok) |
-| `model/` | Blender (bpy) modelleri. `MODEL.md` sanat dili ve göz tablosu, `kit.py` araçlar, `fx.py`/`patlama.py` efektler |
+| `model/` | Blender (bpy) modelleri. `MODEL.md` sanat dili ve göz tablosu, `kit.py` araçlar, `fx.py`/`patlama.py` efektler, `dmermi.py` düşman mermileri |
 | `arac/kur.sh` | Yeni makinede Swift'i kurar (~2,5 dk; `--model` Blender'ı da). Makine yenilenince yine çalıştır |
 | `CLAUDE.md` · `DURUM.md` · `docs/DESIGN.md` · `.claude/skills/verify` | Çalışma kuralları · son hâl · Deniz'in gözü · deneme tarifi |
 | `test/` | Bot: `test/calistir.sh`, sonra `chroot /opt/sw /yapi/bot/a sefer 0.75` |
 
-**Görsel değiştirmek:** `model/modeller/*.py` → `bas.py <modül> <ad>` (`--hizli` önizleme) → `paketle.py` → push. 
+**Görsel değiştirmek:** `model/modeller/*.py` → `bas.py <modül> <ad>` (`--hizli` önizleme) → `paketle.py --ek` → push. Düşman mermisi: `dmermi.py <ad>` (Blender açılmaz, saniyeler sürer) → `paketle.py --ek`. 
 **Mac derlemesi:** `KizilKum/**` push'lanınca başlar (~7 dk). Ara kayıtta commit mesajına `[skip ci]` koy: Mac dakikası kıt. Sonucu almak: `./bekle.sh /tmp/mac`.
 **Kurallar:** böcek yok · kırmızı-yeşil ayrımına dayanma (tür silüet ve parlaklıkla da ayrılsın) · ekran küçük, ışık göz almasın · her yaratığın gözü kendine ait.
