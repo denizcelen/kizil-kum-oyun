@@ -55,7 +55,7 @@ final class ResimDugum: SKNode {
     private var govde: SKSpriteNode?, film: [SKTexture] = [], kare = -1
     var filmHizi = 9.0
     /// Zemine karışan türde gövdenin ardındaki koyu dış çizgi
-    private var kontur: SKSpriteNode?
+    private var kontur: SKSpriteNode?, konturFilm: [SKTexture] = []
     /// Çok kareli basım mı
     var canli: Bool { film.count > 1 }
     var boy: CGSize { govde?.size ?? CGSize(width: 56, height: 56) }
@@ -76,7 +76,7 @@ final class ResimDugum: SKNode {
     func oynat(_ t: Double, egim e: CGVector = .zero, yatis: Double? = nil) {
         if let g = govde {
             let n = film.count; var i = 0; if let y = yatis { i = min(max(Int(((y + 1) / 2 * Double(n - 1)).rounded()), 0), n - 1) } else if n > 1 { i = Int(t * filmHizi) % n; if i < 0 { i += n }; g.yScale = 1 + 0.018 * sin(t * 4.2); parlak?.yScale = g.yScale }
-            if i != kare { kare = i; g.texture = film[i]; parlak?.texture = film[i]; kontur?.texture = film[i] }; return
+            if i != kare { kare = i; g.texture = film[i]; parlak?.texture = film[i]; kontur?.texture = konturFilm.isEmpty ? film[i] : konturFilm[min(i, konturFilm.count - 1)] }; return
         }
         let n = CGFloat(max(parcalar.count - 1, 1)); for (i, s) in katlar.enumerated() { let j = CGFloat(i + 1); s.position = CGPoint(x: -e.dx * 0.10 * j * min(katAdim, 1.5), y: -j * katAdim) }
         for (i, (s, p)) in parcalar.enumerated() { let d = CGFloat(i) / n - 0.35, h = Cizici.hal(p, t); s.position = CGPoint(x: h.konum.x + e.dx * d, y: -h.konum.y + e.dy * d); if p.hareket.isEmpty { continue }
@@ -93,6 +93,11 @@ final class ResimDugum: SKNode {
     func konturEkle() {
         guard let g = govde, kontur == nil else { return }
         let s = SKSpriteNode(texture: g.texture, size: CGSize(width: g.size.width * 1.18, height: g.size.height * 1.22)); s.color = UIColor(red: 0.06, green: 0.02, blue: 0.12, alpha: 1); s.colorBlendFactor = 1; s.alpha = 0.8; s.position = g.position; s.zPosition = -0.05; addChild(s); kontur = s
+    }
+    /// Katman 10 ödülü: gövdenin çevresinde altın çizgi
+    func altinla(_ ad: String) {
+        guard let g = govde, kontur == nil, let a = Gorsel.ad(ad) else { return }; konturFilm = Gorsel.ortak.altinKareler(a); guard let t = konturFilm.first else { return }
+        let s = SKSpriteNode(texture: t, size: g.size); s.position = g.position; s.zPosition = -0.02; addChild(s); kontur = s; kare = -1
     }
     func parla(_ a: Double) { parlak?.isHidden = a <= 0; parlak?.alpha = a }
     func boya(_ r: UIColor?, _ k: CGFloat) { if let g = govde { g.color = r ?? .white; g.colorBlendFactor = r == nil ? 0 : k * 0.85 }

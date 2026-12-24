@@ -63,6 +63,16 @@ final class Efektler: SKNode {
         for i in 0..<4 { let s = CGFloat(i) - 1.5; ekle(.kivilcim, k, CGVector(dx: n.dx * 60 - n.dy * s * 34, dy: n.dy * 60 + n.dx * s * 34 + 90), .random(in: 0.16...0.28), 0.75, 0.15, r, surt: 2, isik: true, z: 6) }
         ekle(.parilti, k, CGVector(dx: -n.dx * 55, dy: -n.dy * 55), 0.30, 0.8, 0.2, r, don: 4, a: 0.9, isik: true, z: 6)
     }
+    /// Gemi izi (katman ödülü): kısa ömürlü, soluk, düşman mermilerinin altında kalır
+    func iz(_ i: Iz, _ k: CGPoint) {
+        guard l.count < 170 else { return }; let r = i.renk.ui, h = CGVector(dx: .random(in: -14...14), dy: .random(in: -120 ... -80))
+        switch i {
+        case .halka: ekle(.halka, k, CGVector(dx: 0, dy: -95), 0.75, 0.10, 0.42, r, a: 0.6, isik: true)
+        case .yildiz: ekle(.parilti, k, h, 0.8, 0.95, 0.3, r, don: 2, a: 0.8, isik: true)
+        case .cam: ekle(.cam, k, h, 0.75, 1.25, 0.6, r, don: .random(in: -6...6), a: 0.8)
+        case .kor: ekle(.alevParca, k, h, 0.7, 0.9, 0.25, r, a: 0.75, isik: true)
+        }
+    }
     func simsek(_ n: [CGPoint], _ r: UIColor) {
         guard n.count > 1 else { return }
         for i in 1..<n.count { let a = n[i - 1], b = n[i], u = hypot(b.x - a.x, b.y - a.y), m = max(2, Int(u / 26)); var o = a

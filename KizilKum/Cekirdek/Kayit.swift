@@ -11,6 +11,10 @@ struct KosuSonucu: Codable {
     var bolgeler: [String: Int] = [:]
     var kazandi = false
     var say: [String: Int] = [:]
+    /// Oynanan Cehennem katmanı ve koşuya başlanıp evrimleştirilen silah (nil = yok)
+    var katman: Int?, evrimli: Silah?
+    /// Dokuz bölge aynı seferde bitti mi. kazandi yetmez: bölge sonunda bırakılan sefer de kazanmış sayılır
+    var tamSefer: Bool { mod == .sefer && Bolge.allCases.allSatisfy { bolgeler[$0.rawValue] != nil } }
 }
 
 struct Gorev: Codable, Identifiable, Equatable {
@@ -23,7 +27,7 @@ struct Gorev: Codable, Identifiable, Equatable {
 struct Basarim: Identifiable { var id: String, ad: String, aciklama: String, sayac: String, hedef: Int, odul: Int }
 
 /// Koşu sonunda gösterilecek kutlama satırı
-struct Kutlama: Identifiable, Equatable { enum Tur { case rekor, rutbe, silah, gorev, basarim, mod, seri }; var id: String { "\(tur)" + ad }; var tur: Tur, ad: String, alt: String, altin = 0; var silah: Silah? = nil }
+struct Kutlama: Identifiable, Equatable { enum Tur { case rekor, rutbe, silah, gorev, basarim, mod, seri, katman, muhur }; var id: String { "\(tur)" + ad }; var tur: Tur, ad: String, alt: String, altin = 0; var silah: Silah? = nil }
 
 struct Ayar: Codable, Equatable { var ses = 0.8, muzik = 0.6, titresim = true, sarsinti = true, hassasiyet = 1.15, solEl = false, sayilar = true }
 
@@ -51,6 +55,14 @@ struct Profil: Codable {
     var gunluk = Gunluk()
     var ayar = Ayar()
     var egitimBitti = false
+    /// Açılan en yüksek katman: 0 = kapalı, 11 = onu da bitti
+    var katmanAcik = 0
+    /// Cehennem'de oynanacak katman (0 = katmansız)
+    var katman = 0
+    /// Cehennem seferini bitiren gemiler ve silahlar
+    var gemiMuhru: [Gemi] = [], silahMuhru: [Silah] = []
+    /// Seçili gemi izi (nil = yok)
+    var iz: Iz?
     struct Gunluk: Codable { var gun = "", enIyi = 0, seri = 0, enUzunSeri = 0 }
 
     // MARK: okuma
@@ -65,6 +77,27 @@ struct Profil: Codable {
     func acik(_ s: Silah) -> Bool { rutbe >= s.rutbe }
     var acikSilahlar: [Silah] { Silah.allCases.filter(acik) }
     var baslangicSilahi: Silah { silah ?? gemi.silah }
+
+    // MARK: katman ve mühür
+    var bitenKatman: Int { max(katmanAcik - 1, 0) }
+    /// Seçilebilen en yüksek katman
+    var enUstKatman: Int { min(katmanAcik, Denge.katmanSayisi) }
+    func acik(_ i: Iz) -> Bool { bitenKatman >= i.katman }
+    var altinIsleme: Bool { bitenKatman >= 10 }
+    static func katmanUnvani(_ k: Int) -> String? { k >= 10 ? "Kum Hükümdarı" : k >= 5 ? "Kor Yürekli" : nil }
+    var unvan: String { Self.katmanUnvani(bitenKatman) ?? Self.rutbeAdi(rutbe) }
+    static func katmanOdulu(_ k: Int) -> String? { if let i = Iz.allCases.first(where: { $0.katman == k }) { return "\(i.ad) izi" }; return k == 5 ? "Unvan: Kor Yürekli" : k == 10 ? "Unvan: Kum Hükümdarı, gemilere altın işleme" : nil }
+    private mutating func seferBitti(_ k: KosuSonucu) -> [Kutlama] {
+        guard k.tamSefer, k.zorluk == .cehennem else { return [] }
+        var kut: [Kutlama] = []; let n = k.katman ?? 0
+        if n >= katmanAcik, n <= Denge.katmanSayisi {
+            katmanAcik = n + 1; katman = enUstKatman
+            kut.append(Kutlama(tur: .katman, ad: n == 0 ? "Cehennem katmanları açıldı" : "Katman \(n) bitti", alt: n == 0 ? "Sefer sayfasında Katman 1 seni bekliyor" : Self.katmanOdulu(n).map { "Ödül: " + $0 } ?? "Katman \(n + 1) açıldı"))
+        }
+        if !gemiMuhru.contains(k.gemi) { gemiMuhru.append(k.gemi); kut.append(Kutlama(tur: .muhur, ad: "\(k.gemi.ad) mührü", alt: "Gemi mühürleri \(gemiMuhru.count)/\(Gemi.allCases.count)")) }
+        if let s = k.evrimli, !silahMuhru.contains(s) { silahMuhru.append(s); kut.append(Kutlama(tur: .muhur, ad: "\(s.ad) mührü", alt: "Silah mühürleri \(silahMuhru.count)/\(Silah.allCases.count)")) }
+        return kut
+    }
 
     // MARK: rütbe
     static func rutbeGerek(_ r: Int) -> Int { 400 + (r - 1) * 260 + (r - 1) * (r - 1) * 18 }
@@ -142,6 +175,7 @@ struct Profil: Codable {
             kut.insert(Kutlama(tur: .rutbe, ad: "Rütbe \(r): \(Self.rutbeAdi(r))", alt: "Rütbe atladın", altin: o), at: 0)
             for x in Silah.allCases where x.rutbe > eskiRutbe && x.rutbe <= r { kut.append(Kutlama(tur: .silah, ad: x.ad, alt: "Yeni silah açıldı", silah: x)) }
         }
+        kut.insert(contentsOf: seferBitti(k), at: 0)
         for m in Mod.allCases where m.kilit > eskiBiten && m.kilit <= bitenBolge { kut.append(Kutlama(tur: .mod, ad: m.ad, alt: "Yeni mod açıldı")) }
         gorevDoldur(); return kut
     }

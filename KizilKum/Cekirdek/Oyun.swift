@@ -89,7 +89,7 @@ final class Oyun {
         YarimKosu(ayar: ayar, bolge: bolge, silahlar: Dictionary(uniqueKeysWithValues: silahlar.map { ($0.tur.rawValue, $0.seviye) }), kartlar: Dictionary(uniqueKeysWithValues: kartlar.map { ($0.key.rawValue, $0.value) }), can: o.can, seviye: seviye, xp: xp, sonuc: sonuc, ozel: ozel, yeniden: yeniden, simurg: simurg, yer: yer)
     }
     var sonuc: KosuSonucu {
-        var k = KosuSonucu(); k.mod = ayar.mod; k.gemi = ayar.gemi; k.zorluk = ayar.zorluk; k.puan = puan; k.altin = altin; k.bolgeler = bolgeler; k.kazandi = kazandi
+        var k = KosuSonucu(); k.mod = ayar.mod; k.gemi = ayar.gemi; k.zorluk = ayar.zorluk; k.puan = puan; k.altin = altin; k.bolgeler = bolgeler; k.kazandi = kazandi; k.katman = ayar.katman; k.evrimli = seviyesi(ayar.silah) >= 10 ? ayar.silah : nil
         k.say = say; k.say["kombo"] = enKombo; k.say["sure"] = Int(zaman); k.say["seviye"] = seviye; k.say["altin"] = altin; k.say["dalga"] = toplamDalga; return k
     }
     var muzik: Muzik { dev != nil && dev?.olu == false ? Self.muzikler(bolge).dev : Self.muzikler(bolge).yol }
@@ -131,10 +131,10 @@ final class Oyun {
     var kademe: Int { ayar.mod == .sonsuz || ayar.mod == .avcilar ? bolgeSayisi : bolge.sira }
     var canCarpani: Double {
         let i = kademe, t = i < 9 ? Denge.bolgeCan[i] : Denge.bolgeCan[8] * pow(1.32, Double(i - 8))
-        var c = t * (1 + 0.05 * Double(dalga - 1)) * Denge.zorCan[ayar.zorluk.rawValue]
+        var c = t * (1 + 0.05 * Double(dalga - 1)) * Denge.zorCan[ayar.zorluk.rawValue] * pow(Denge.katmanCan, Double(ayar.katman ?? 0))
         if ayar.kural == .suru { c *= 0.6 }; if ayar.kural == .devler { c *= 1.7 }; return c
     }
-    var hasarCarpani: Double { Denge.bolgeHasar(kademe) * Denge.zorHasar[ayar.zorluk.rawValue] }
+    var hasarCarpani: Double { Denge.bolgeHasar(kademe) * Denge.zorHasar[ayar.zorluk.rawValue] * pow(Denge.katmanHasar, Double(ayar.katman ?? 0)) }
     var mermiHizi: Double { Denge.zorMermi[ayar.zorluk.rawValue] * (ayar.kural == .hizli ? 1.25 : 1) * (1 + Double(min(kademe, 12)) * 0.018) }
 
     // MARK: kartlar

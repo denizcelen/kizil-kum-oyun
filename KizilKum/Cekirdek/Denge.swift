@@ -77,6 +77,8 @@ enum Denge {
     static let gerilme = 0.42, atisIsareti = 0.30, enCokDalan = 4
     /// Vuruş durağı: iri düşman ölünce, gemi vurulunca, dev öfkelenince düşman tarafı kısacık donar (gemi donmaz)
     static let durusOlum = 0.05, durusHasar = 0.09, durusDev = 0.14, durusAra = 0.5
+    /// Cehennem katmanları (1...10): düşman canı ve hasarı her katmanda bu oranla büyür
+    static let katmanSayisi = 10, katmanCan = 1.06, katmanHasar = 1.03
     /// L. seviyeden L+1'e gereken deneyim
     static func xpGerek(_ L: Int) -> Double { 7 + Double(L) * 2.5 + pow(Double(L), 1.55) * 0.30 }
 

@@ -26,6 +26,7 @@ private struct Gemiler: View {
                 noktalar.frame(maxWidth: .infinity)
                 MSimgeDugme(simge: "chevron.right", ad: "Sonraki gemi") { git(1) }.opacity(g.sira == Gemi.allCases.count - 1 ? 0.35 : 1).disabled(g.sira == Gemi.allCases.count - 1)
             }
+            if Iz.allCases.contains(where: depo.p.acik) { IzSecici() }
             GemiBilgi(gemi: g)
         }.onAppear { if bakilan == nil { bakilan = depo.p.gemi } }
     }
@@ -41,7 +42,7 @@ private struct Gemiler: View {
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 0) {
                         ForEach(Gemi.allCases, id: \.self) { x in
-                            GemiGosterim(gemi: x, bakilan: x == g, sahip: depo.p.gemiler.contains(x), boy: boy)
+                            GemiGosterim(gemi: x, bakilan: x == g, sahip: depo.p.gemiler.contains(x), muhurlu: depo.p.gemiMuhru.contains(x), altin: depo.p.altinIsleme, boy: boy)
                                 .frame(width: en, height: o.size.height)
                                 .scrollTransition { c, f in c.scaleEffect(f.isIdentity ? 1 : 0.62).opacity(f.isIdentity ? 1 : 0.55) }
                                 .id(x)
@@ -56,13 +57,29 @@ private struct Gemiler: View {
 }
 
 private struct GemiGosterim: View {
-    let gemi: Gemi, bakilan: Bool, sahip: Bool, boy: CGFloat
+    let gemi: Gemi, bakilan: Bool, sahip: Bool, muhurlu: Bool, altin: Bool, boy: CGFloat
     @Environment(\.accessibilityReduceMotion) private var sade
     var body: some View {
         ZStack(alignment: .bottom) {
-            ResimGor(resim: GemiResim.al(gemi), boy: max(boy, 40), canli: bakilan && !sade).opacity(sahip ? 1 : 0.75)
+            ResimGor(resim: GemiResim.al(gemi), boy: max(boy, 40), canli: bakilan && !sade, altin: altin && sahip).opacity(sahip ? 1 : 0.75)
+                .overlay(alignment: .topTrailing) { if muhurlu { MMuhur(boy: min(46, boy * 0.34)) } }
             if !sahip { Image(systemName: "lock.fill").metin(18, MR.altin).padding(8).background(Circle().fill(MR.gece.su.opacity(0.85))) }
-        }.accessibilityLabel(gemi.ad)
+        }.accessibilityLabel(muhurlu ? "\(gemi.ad), mühürlü" : gemi.ad)
+    }
+}
+
+/// Katman ödülü gemi izleri: kilitliler hangi katmanda açılacağını söyler
+private struct IzSecici: View {
+    @Environment(Depo.self) private var depo
+    var body: some View { HStack(spacing: 6) { dugme(nil); ForEach(Iz.allCases, id: \.self) { dugme($0) } } }
+    private func dugme(_ i: Iz?) -> some View {
+        let acik = i.map(depo.p.acik) ?? true, secili = depo.p.iz == i
+        return MDugme(renk: secili ? MR.turkuaz : MR.tas, kose: 9, derin: 3, ses: acik ? .dugme : .hata) { if acik { depo.p.iz = i } else { Titresim.hata() } } icerik: {
+            HStack(spacing: 3) {
+                if let i, acik { ResimGor(resim: EfektResim.al(i.efekt), boy: 18) } else if i != nil { Image(systemName: "lock.fill").metin(11, MR.soluk) }
+                Text(i == nil ? "İz yok" : acik ? i!.ad : "Katman \(i!.katman)").metin(12, secili ? MR.murekkep : acik ? MR.krem : MR.soluk, .heavy)
+            }.padding(.horizontal, 3).frame(maxWidth: .infinity).frame(height: 36)
+        }.accessibilityLabel(i.map { acik ? "\($0.ad) izi" : "\($0.ad) izi, katman \($0.katman) bitince açılır" } ?? "İz yok").accessibilityAddTraits(secili ? .isSelected : [])
     }
 }
 

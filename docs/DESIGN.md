@@ -8,3 +8,4 @@ Yalnız Deniz'in söylediği ya da onayladığı şey girer. Çelişirse son sö
 - **Yok:** böcek/akrep/örümcek, kil ya da Wallace-Gromit görünümü, her yaratıkta aynı göz (göz tablosu `model/MODEL.md`).
 - **His:** saatlerce başından kalkılmayan oyun; ne çok zor ne çok kolay.
 - `SANAT.md` eski vektör çizimlerin sözleşmesi; 3D görseller `model/MODEL.md`'ye uyar.
+- **Cehennem katmanı ödülleri** (Deniz onayladı): gemi izi, unvan, gemiye altın çizgi, hangarda mühür damgası, defterde altın çerçeve. Hiçbiri güç vermez; izler şekille ayrılır.

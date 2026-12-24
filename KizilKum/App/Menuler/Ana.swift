@@ -7,7 +7,7 @@ struct AnaSayfa: View {
         VStack(spacing: 8) {
             AnaUst()
             ResimGor(resim: LogoResim.logo, boy: 220).frame(height: 116).allowsHitTesting(false)
-            AnaGemi(gemi: mod == .gunluk ? depo.gunun.gemi : depo.p.gemi)
+            AnaGemi(gemi: mod == .gunluk ? depo.gunun.gemi : depo.p.gemi, altin: depo.p.altinIsleme)
             ModSecici(mod: $mod)
             ModBilgi(mod: mod)
             OynaDugmesi(mod: mod)
@@ -24,10 +24,10 @@ private struct AnaUst: View {
             HStack(spacing: 7) {
                 Text("\(d.0)").metin(17, MR.murekkep).frame(width: 36, height: 36).background(MLevha(renk: MR.altin, kose: 10, derin: 2))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(Profil.rutbeAdi(d.0)).metin(14)
+                    Text(depo.p.unvan).metin(14)
                     MCubuk(oran: Double(d.1) / Double(max(d.2, 1)))
                 }
-            }.accessibilityElement(children: .ignore).accessibilityLabel("Rütbe \(d.0), \(Profil.rutbeAdi(d.0))").accessibilityValue("\(d.1) / \(d.2)")
+            }.accessibilityElement(children: .ignore).accessibilityLabel("Rütbe \(d.0), \(depo.p.unvan)").accessibilityValue("\(d.1) / \(d.2)")
             MAltinRozet(sayi: depo.p.altin).layoutPriority(1)
             MSimgeDugme(simge: "gearshape.fill", ad: "Ayarlar") { depo.sayfa = .ayarlar }
         }
@@ -36,7 +36,7 @@ private struct AnaUst: View {
 
 /// Kalan yüksekliği dolduran, süzülen gemi
 private struct AnaGemi: View {
-    let gemi: Gemi
+    let gemi: Gemi, altin: Bool
     @Environment(\.accessibilityReduceMotion) private var sade
     var body: some View {
         GeometryReader { o in
@@ -49,7 +49,7 @@ private struct AnaGemi: View {
     private func govde(_ boy: CGFloat, _ t: Double) -> some View {
         ZStack {
             Ellipse().fill(Color.black.opacity(0.38)).frame(width: boy * 0.6, height: boy * 0.22).blur(radius: 7).offset(y: boy * 0.42).scaleEffect(1 - CGFloat(sin(t * 1.7)) * 0.06)
-            CanliGemi(gemi: gemi, boy: boy, canli: !sade).equatable()
+            CanliGemi(gemi: gemi, boy: boy, canli: !sade, altin: altin).equatable()
                 .rotationEffect(.degrees(sin(t * 0.9) * 4)).offset(x: CGFloat(sin(t * 0.9)) * 10, y: CGFloat(sin(t * 1.7)) * 5)
         }
     }
@@ -57,9 +57,9 @@ private struct AnaGemi: View {
 
 /// Eşitse yeniden çizilmez: süzülme 60 karede akarken çizim kendi hızında kalır
 private struct CanliGemi: View, Equatable {
-    let gemi: Gemi, boy: CGFloat, canli: Bool
-    var body: some View { ResimGor(resim: GemiResim.al(gemi), boy: boy, canli: canli) }
-    nonisolated static func == (a: CanliGemi, b: CanliGemi) -> Bool { a.gemi == b.gemi && a.boy == b.boy && a.canli == b.canli }
+    let gemi: Gemi, boy: CGFloat, canli: Bool, altin: Bool
+    var body: some View { ResimGor(resim: GemiResim.al(gemi), boy: boy, canli: canli, altin: altin) }
+    nonisolated static func == (a: CanliGemi, b: CanliGemi) -> Bool { a.gemi == b.gemi && a.boy == b.boy && a.canli == b.canli && a.altin == b.altin }
 }
 
 extension Mod {

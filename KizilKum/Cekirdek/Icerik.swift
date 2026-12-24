@@ -99,6 +99,16 @@ enum Zorluk: Int, CaseIterable, Codable { case sakin, dengeli, cehennem
     var altinCarpani: Double { [0.8, 1, 1.6][rawValue] }
 }
 
+/// Gemi izi: katman ödülü. Her biri ayrı şekilde, yalnız renkle ayrılmaz
+enum Iz: String, Icerik { case halka, yildiz, cam, kor
+    var ad: String { ["Halka", "Yıldız", "Cam", "Kor"][sira] }
+    var aciklama: String { ["Ardında genişleyen halkalar.", "Dört köşeli yıldızlar.", "Savrulan cam kırıkları.", "Yükselen kor parçaları."][sira] }
+    var efekt: Efekt { [.halka, .parilti, .cam, .alevParca][sira] }
+    var renk: Renk { Renk([0x7DE3FF, 0xFFE08A, 0xE8F6FF, 0xFF8A3D][sira]) }
+    /// Hangi katman bitince açılır
+    var katman: Int { [2, 4, 6, 8][sira] }
+}
+
 enum Mod: String, CaseIterable, Codable { case sefer, sonsuz, gunluk, avcilar
     var ad: String { switch self { case .sefer: "Sefer"; case .sonsuz: "Sonsuz Çöl"; case .gunluk: "Günün Koşusu"; case .avcilar: "Dev Avı" } }
     var aciklama: String { switch self { case .sefer: "Dokuz bölge, dokuz dev. Kazandıkça silahlarınla devam et."; case .sonsuz: "Bitmeyen dalgalar. Ne kadar dayanırsın?"; case .gunluk: "Her gün tek harita, aynı gemi, aynı kurallar."; case .avcilar: "On dev arka arkaya. Nefes yok." } }

@@ -73,6 +73,8 @@ struct ResimGor: View {
     var canli = false
     /// true: siyah siluet (kilitli)
     var siluet = false
+    /// Çevresine altın çizgi (yalnız 3D basımda)
+    var altin = false
     var body: some View {
         Group {
             if let a = resim.gorsel.flatMap({ Gorsel.ortak.tablo[$0] != nil ? $0 : Gorsel.ortak.tablo[$0.replacingOccurrences(of: "_2", with: "")] != nil ? $0.replacingOccurrences(of: "_2", with: "") : nil }) {
@@ -83,7 +85,10 @@ struct ResimGor: View {
         }.frame(width: boy, height: boy).accessibilityHidden(true)
     }
     @ViewBuilder private func basim(_ a: String, _ i: Int?) -> some View {
-        if let g = Gorsel.ortak.resim(a, i) { Image(uiImage: g).resizable().interpolation(.high).scaledToFit().colorMultiply(siluet ? Color(white: 0.1) : .white) }
+        if let g = Gorsel.ortak.resim(a, i) { 
+            Image(uiImage: g).resizable().interpolation(.high).scaledToFit().colorMultiply(siluet ? Color(white: 0.1) : .white)
+                .background { if altin, !siluet, let y = Gorsel.ortak.resim(a, i, altin: true) { Image(uiImage: y).resizable().interpolation(.high).scaledToFit() } }
+        }
     }
     private func tuval(_ t: Double) -> some View {
         Canvas { c, o in

@@ -97,16 +97,16 @@ struct MOzet: View {
 private struct KutlamaSatiri: View {
     let k: Kutlama
     private var simge: String {
-        switch k.tur { case .rekor: "trophy.fill"; case .rutbe: "shield.fill"; case .silah: "bolt.fill"; case .gorev: "checkmark.seal.fill"; case .basarim: "medal.fill"; case .mod: "map.fill"; case .seri: "flame.fill" }
+        switch k.tur { case .rekor: "trophy.fill"; case .rutbe: "shield.fill"; case .silah: "bolt.fill"; case .gorev: "checkmark.seal.fill"; case .basarim: "medal.fill"; case .mod: "map.fill"; case .seri: "flame.fill"; case .katman: "square.stack.3d.up.fill"; case .muhur: "seal.fill" }
     }
-    private var renk: Renk { switch k.tur { case .rutbe, .rekor: MR.altin; case .silah, .mod: MR.turkuaz; default: MR.bronz } }
+    private var renk: Renk { switch k.tur { case .rutbe, .rekor, .katman, .muhur: MR.altin; case .silah, .mod: MR.turkuaz; default: MR.bronz } }
     var body: some View {
         HStack(spacing: 11) {
             if let s = k.silah { MMadalyon(resim: SilahResim.ikon(s, evrim: false), renk: s.renk, boy: 44) }
             else { Image(systemName: simge).metin(20, MR.murekkep).frame(width: 44, height: 44).background(MLevha(renk: renk == MR.bronz ? MR.altin : renk, kose: 10, derin: 2)) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(k.ad).metin(16, satir: 2)
-                Text(k.alt).metin(13, MR.soluk, .semibold)
+                Text(k.alt).metin(13, MR.soluk, .semibold, satir: 2)
             }.frame(maxWidth: .infinity, alignment: .leading)
             if k.altin > 0 { MAltin(sayi: k.altin).layoutPriority(1) }
         }.pano(renk, ic: 10).accessibilityElement(children: .combine)

@@ -99,3 +99,30 @@ if kip == "vurus" { // vuruş ve saldırı kuralları tek tek: sersemletme, kalk
     do { let o = sahne(); o.o.dokunulmaz = 0; let m = o.ates(.kum, V(187, 100), V(0, 200), 5)!; kare(o, 0.6); let a = m.konum.y; o.yarala(5, o.o.konum - V(0, 20)); let x = o.o.konum.x; o.surukle(V(60, 0)); kare(o, 0.06); precondition(o.durus > 0 && m.konum.y - a < 3, "durakta mermi yürüdü"); precondition(o.o.konum.x - x > 20, "durakta gemi dondu"); kare(o, 0.2); precondition(o.durus == 0 && m.konum.y - a > 10, "durak bitmedi") }
     print("VURUS GECTI")
 }
+
+if kip == "katman" { // Cehennem katmanları ve mühürler: kurallar, sonra bot tırmanışı. Kullanım: katman [beceri tohum]
+    if A.count < 3 {
+        var p = Profil(); p.gorevDoldur()
+        func bitir(_ n: Int?, _ z: Zorluk = .cehennem, bolge: Int = 9, _ g: Gemi = .sahin, _ s: Silah? = nil, _ m: Mod = .sefer) -> [Kutlama] { var k = KosuSonucu(); k.mod = m; k.zorluk = z; k.gemi = g; k.kazandi = true; k.katman = n; k.evrimli = s; for b in Bolge.allCases.prefix(bolge) { k.bolgeler[b.rawValue] = 1 }; return p.isle(k, bugun: "", dun: "") }
+        _ = bitir(nil, .dengeli); _ = bitir(nil, bolge: 8); _ = bitir(nil, .cehennem, .sahin, .gunes, .sonsuz); precondition(p.katmanAcik == 0 && p.gemiMuhru.isEmpty && p.silahMuhru.isEmpty, "hak edilmeden açıldı")
+        var kut = bitir(nil); precondition(p.katmanAcik == 1 && p.katman == 1 && p.gemiMuhru == [.sahin] && p.silahMuhru.isEmpty && kut.contains { $0.tur == .katman }, "katman 1 açılmadı")
+        _ = bitir(nil, .cehennem, .kor, .alev); precondition(p.katmanAcik == 1 && p.gemiMuhru == [.sahin, .kor] && p.silahMuhru == [.alev], "katmansız tekrar")
+        for n in 1...10 { precondition(!p.altinIsleme && p.enUstKatman == n, "sıra \(n)"); _ = bitir(n); precondition(p.bitenKatman == n && Iz.allCases.filter(p.acik).count == min(n / 2, 4), "katman \(n)"); _ = bitir(max(n - 1, 1)); precondition(p.bitenKatman == n, "eski katman geri aldı") }
+        kut = bitir(10); precondition(p.katmanAcik == 11 && p.enUstKatman == 10 && p.altinIsleme && !kut.contains { $0.tur == .katman || $0.tur == .muhur }, "son katman")
+        p.iz = .cam; let q = Profil.coz(p.veri)!; precondition(q.katmanAcik == 11 && q.iz == .cam && q.gemiMuhru == p.gemiMuhru && q.silahMuhru == p.silahMuhru, "kayıt")
+        // Önceki sürümün kaydı: yeni alanların hiçbiri yok
+        var eski = try! JSONSerialization.jsonObject(with: Profil().veri) as! [String: Any]; for a in ["katmanAcik", "katman", "gemiMuhru", "silahMuhru", "iz"] { eski[a] = nil }; eski["altin"] = 4321
+        let e = Profil.coz(try! JSONSerialization.data(withJSONObject: eski))!; precondition(e.altin == 4321 && e.katmanAcik == 0 && e.gemiMuhru.isEmpty && e.iz == nil, "eski kayıt")
+        var a = KosuAyari(); a.zorluk = .cehennem; let d0 = Oyun(a); a.katman = 10; let d1 = Oyun(a), d2 = Oyun(devam: try! JSONDecoder().decode(YarimKosu.self, from: JSONEncoder().encode(d1.yarim)))
+        precondition(abs(d1.canCarpani / d0.canCarpani - 1.7908) < 0.001 && abs(d1.hasarCarpani / d0.hasarCarpani - 1.3439) < 0.001 && d2.canCarpani == d1.canCarpani && d2.sonuc.katman == 10, "çarpan ya da yarım koşu")
+        print("KATMAN GECTI")
+    } else { // her şeyi alınmış oyuncu: mühürsüz gemi ve silahla sırayla dener, 10 katman ve 23 mühür bitene dek
+        let bec = Double(A[2])!; var p = Profil(), t = UInt64(A[3])! * 7000 + 13, s = 0.0, n = 0, zk = 0.0, d = 0, yol = ""
+        for g in Gelistirme.allCases { p.atolye[g.rawValue] = g.enCok }; for x in Silah.allCases { p.ustalik[x.rawValue] = 5 }; p.zorluk = .cehennem; p.gorevDoldur()
+        while s < 60 * 3600, !p.altinIsleme || p.gemiMuhru.count < 9 || p.silahMuhru.count < 14 { t += 1; n += 1; d += 1
+            var z = Zar(t), a = KosuAyari(); let g = Gemi.allCases.filter { !p.gemiMuhru.contains($0) }, w = Silah.allCases.filter { !p.silahMuhru.contains($0) }
+            a.zorluk = .cehennem; a.gemi = z.sec(g.isEmpty ? Gemi.allCases : g); a.silah = z.sec(w.isEmpty ? Silah.allCases : w); a.acikSilahlar = Silah.allCases; a.atolye = p.atolye; a.ustalik = p.ustalik; if p.katman > 0, !p.altinIsleme { a.katman = p.katman }
+            let o = kos(a, bec, t, enUzun: 5400).0, once = p.katmanAcik; s += o.zaman; _ = p.isle(o.sonuc, bugun: "", dun: ""); if p.katmanAcik > once { yol += " \(d)"; d = 0; if p.altinIsleme { zk = s } } }
+        print("TIRMANIS beceri \(bec) t\(A[3]): katman \(p.bitenKatman)/10 \(String(format: "%.1f", zk / 3600)) sa, mühür \(p.gemiMuhru.count)+\(p.silahMuhru.count), toplam \(String(format: "%.1f", s / 3600)) sa, \(n) koşu, deneme (önce katmansız):\(yol)")
+    }
+}

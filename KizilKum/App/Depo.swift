@@ -49,7 +49,7 @@ enum Sayfa: Hashable { case ana, sefer, hangar, atolye, gorevler, defter, ayarla
     }
     func basla(_ mod: Mod, bolge: Bolge = .kumul) {
         var a = mod == .gunluk ? gunun : KosuAyari()
-        if mod != .gunluk { a.mod = mod; a.bolge = bolge; a.gemi = p.gemi; a.silah = p.baslangicSilahi; a.zorluk = p.zorluk; a.tohum = .random(in: 1...UInt64.max / 2); a.atolye = p.atolye; a.ustalik = p.ustalik; a.acikSilahlar = p.acikSilahlar }
+        if mod != .gunluk { a.mod = mod; a.bolge = bolge; a.gemi = p.gemi; a.silah = p.baslangicSilahi; a.zorluk = p.zorluk; a.tohum = .random(in: 1...UInt64.max / 2); a.atolye = p.atolye; a.ustalik = p.ustalik; a.acikSilahlar = p.acikSilahlar; if mod == .sefer, p.zorluk == .cehennem, p.katman > 0 { a.katman = min(p.katman, p.enUstKatman) } }
         yarim = nil; yarimYaz(); ac(Oyun(a))
     }
     func devamEt() { if let y = yarim { ac(Oyun(devam: y)) } }

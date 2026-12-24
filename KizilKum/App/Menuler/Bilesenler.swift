@@ -277,6 +277,18 @@ struct MSayan: View, Animatable {
     var body: some View { Text(mSayi(Int(deger.rounded()))).metin(boy, renk).monospacedDigit() }
 }
 
+/// Mühür damgası: Cehennem seferini bitiren gemi ve silahlarda
+struct MMuhur: View {
+    var boy: CGFloat = 40
+    var body: some View {
+        ZStack {
+            Image(systemName: "seal.fill").font(.system(size: boy)).foregroundStyle(MR.koyuKizil.su)
+            Circle().strokeBorder(MR.altin.su, lineWidth: max(boy * 0.05, 1)).frame(width: boy * 0.7, height: boy * 0.7)
+            Image(systemName: "flame.fill").font(.system(size: boy * 0.36, weight: .black)).foregroundStyle(MR.altin.su)
+        }.rotationEffect(.degrees(-12)).shadow(color: .black.opacity(0.6), radius: 2, y: 2).accessibilityLabel("Cehennem mührü")
+    }
+}
+
 struct MMadalyon: View {
     let resim: Resim
     var renk = MR.bronz

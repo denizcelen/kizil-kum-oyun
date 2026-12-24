@@ -8,7 +8,7 @@ final class Sahne: SKScene {
     private var gemi: ResimDugum!, gemiGolge: SKSpriteNode!, kalkan: SKSpriteNode!, isiNode: [ObjectIdentifier: IsinDugum] = [:], motorlar: [SKSpriteNode] = [], filmler: [String: [SKTexture]] = [:]
     private var zemin: [SKSpriteNode] = [], bulutAlt: [SKSpriteNode] = [], bulutUst: [SKSpriteNode] = [], zeminBoy = 750.0, zeminBolge: Bolge?, zeminKay = 0.0
     private var testereler: [SKSpriteNode] = [], sahinler: [SKSpriteNode] = [], havuz: [String: [SKSpriteNode]] = [:]
-    private var karanlik: SKSpriteNode?, no = 0, hazir = false, sonMuzik: Muzik?, pencereSure = 0.0
+    private var izSure = 0.0, karanlik: SKSpriteNode?, no = 0, hazir = false, sonMuzik: Muzik?, pencereSure = 0.0
     private var surukleyen: UITouch?, sonYer = CGPoint.zero
     #if targetEnvironment(simulator)
     var bot: Bot?
@@ -25,7 +25,7 @@ final class Sahne: SKScene {
     override func didMove(to view: SKView) {
         guard !hazir else { return }; hazir = true
         view.isMultipleTouchEnabled = true; addChild(dunya); addChild(hud); hud.zPosition = 200; dunya.addChild(efekt); efekt.zPosition = 22
-        gemi = ResimDugum("g." + oyun.ayar.gemi.rawValue) { [g = oyun.ayar.gemi] in GemiResim.al(g) }; gemi.yukselt("g." + oyun.ayar.gemi.rawValue, kat: 2, adim: 1.5) { [g = oyun.ayar.gemi] in GemiResim.al(g) }; gemi.yerlestir(); gemi.zPosition = 25; dunya.addChild(gemi); gemiGolge = golge("g." + oyun.ayar.gemi.rawValue) { [g = oyun.ayar.gemi] in GemiResim.al(g) }; dunya.addChild(gemiGolge)
+        gemi = ResimDugum("g." + oyun.ayar.gemi.rawValue) { [g = oyun.ayar.gemi] in GemiResim.al(g) }; gemi.yukselt("g." + oyun.ayar.gemi.rawValue, kat: 2, adim: 1.5) { [g = oyun.ayar.gemi] in GemiResim.al(g) }; gemi.yerlestir(); if depo.p.altinIsleme { gemi.altinla("g." + oyun.ayar.gemi.rawValue) }; gemi.zPosition = 25; dunya.addChild(gemi); gemiGolge = golge("g." + oyun.ayar.gemi.rawValue) { [g = oyun.ayar.gemi] in GemiResim.al(g) }; dunya.addChild(gemiGolge)
         if Gorsel.ad("g." + oyun.ayar.gemi.rawValue) != nil, let d = Gorsel.ortak.al("e_motor"), let ic = Gorsel.ortak.al("e_motorIc") {
             filmler["motor0"] = d.kareler; filmler["motor1"] = ic.kareler
             for (i, k) in [d, ic].enumerated() { let m = SKSpriteNode(texture: k.orta, size: k.boy); m.anchorPoint = CGPoint(x: 0.5, y: 0.94); m.blendMode = i == 0 ? .alpha : .add; m.isHidden = i == 1; m.position.y = -gemi.boy.height * 0.36; m.zPosition = -0.05 + CGFloat(i) * 0.01; m.color = .white; m.colorBlendFactor = 1; m.name = "motor\(i)"; gemi.addChild(m); motorlar.append(m) }
@@ -113,6 +113,7 @@ final class Sahne: SKScene {
         oyun.silinen.removeAll(keepingCapacity: true)
         // Gemi
         let o = oyun.o; gemi.position = p(o.konum); gemi.oynat(t, egim: CGVector(dx: o.yatis * 7, dy: 2.5), yatis: o.yatis); gemi.zRotation = -o.yatis * 0.14; gemi.xScale = k(o.konum); gemi.yScale = k(o.konum); for m in motorlar { oynat(m, t, 16); m.yScale = 0.62 + 0.10 * sin(t * 31); m.xScale = 0.8 }; gemiGolge.position = CGPoint(x: gemi.position.x + 20, y: gemi.position.y - 46); gemiGolge.xScale = gemi.xScale * 0.66; gemiGolge.yScale = gemi.yScale * 0.6; gemiGolge.zRotation = gemi.zRotation; gemiGolge.isHidden = o.can <= 0
+        if let i = depo.p.iz, depo.p.acik(i), o.can > 0 { izSure -= dt; if izSure <= 0 { izSure = i == .halka ? 0.16 : 0.08; efekt.iz(i, CGPoint(x: gemi.position.x + .random(in: -7...7) * (i == .halka ? 0 : 1), y: gemi.position.y - 30 * gemi.yScale)) } }
         gemi.alpha = o.can <= 0 ? 0 : o.dokunulmaz > 0 && oyun.zaman > 2 ? (sin(t * 40) > 0 ? 1 : 0.45) : 1
         kalkan.isHidden = o.kalkan == 0 && o.zirhli <= 0; if !kalkan.isHidden { kalkan.position = gemi.position; kalkan.zRotation = t * 0.4; kalkan.setScale(o.zirhli > 0 ? 1.15 + sin(t * 9) * 0.05 : 0.9); kalkan.alpha = o.zirhli > 0 ? 1 : 0.55 + Double(o.kalkan) * 0.12 }
         karanlik?.position = gemi.position

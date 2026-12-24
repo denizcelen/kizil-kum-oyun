@@ -7,6 +7,8 @@ struct DefterGirdi: Identifiable {
     /// false: siluet
     var acik = true
     var ipucu = ""
+    /// Silah mührü: altın çerçeve
+    var muhurlu = false
     var resim: () -> Resim
 }
 
@@ -25,7 +27,7 @@ struct DefterSayfa: View {
             return DefterGirdi(id: "b." + b.rawValue, ad: b.ad, aciklama: b.aciklama, renk: b.renk, bilgi: "\(mSayi(n)) kez devrildi", acik: n > 0, ipucu: yer.isEmpty ? "Nerede olduğunu kimse bilmiyor." : "\(yer) bölgesinde bekliyor.") { BossResim.al(b) } }
         case 2: return Tuzak.allCases.map { t in DefterGirdi(id: "t." + t.rawValue, ad: t.ad, aciklama: t.aciklama, renk: MR.kizil, bilgi: "Tuzak") { TuzakResim.al(t) } }
         default: return Silah.allCases.map { s in
-            DefterGirdi(id: "s." + s.rawValue, ad: s.ad, aciklama: s.aciklama, renk: s.renk, bilgi: "\(mSayi(say("s." + s.rawValue))) av", acik: depo.p.acik(s), ipucu: "Rütbe \(s.rutbe) olunca açılır.") { SilahResim.ikon(s, evrim: false) } }
+            DefterGirdi(id: "s." + s.rawValue, ad: s.ad, aciklama: s.aciklama, renk: s.renk, bilgi: "\(mSayi(say("s." + s.rawValue))) av" + (depo.p.silahMuhru.contains(s) ? ", mühürlü" : ""), acik: depo.p.acik(s) || depo.p.silahMuhru.contains(s), ipucu: "Rütbe \(s.rutbe) olunca açılır.", muhurlu: depo.p.silahMuhru.contains(s)) { SilahResim.ikon(s, evrim: false) } }
         }
     }
     var body: some View {
@@ -44,6 +46,9 @@ struct DefterSayfa: View {
                 }.scrollIndicators(.hidden).id(sekme)
             }
         }
+        #if targetEnvironment(simulator)
+        .onAppear { if let s = Deneme.arg("-sekme").flatMap(Int.init) { sekme = s } }
+        #endif
     }
 }
 
@@ -64,7 +69,8 @@ private struct DefterKaresi: View {
             }
             .padding(8).frame(maxWidth: .infinity)
             .background(KesikKose(kose: 12).fill(LinearGradient(colors: [g.renk.koyu(g.acik ? 0.5 : 0.75).su, g.renk.koyu(0.82).su], startPoint: .top, endPoint: .bottom)))
-            .overlay(KesikKose(kose: 12).strokeBorder(g.renk.su.opacity(g.acik ? 0.75 : 0.25), lineWidth: 1.5))
+            .overlay(KesikKose(kose: 12).strokeBorder(g.muhurlu ? MR.altin.su : g.renk.su.opacity(g.acik ? 0.75 : 0.25), lineWidth: g.muhurlu ? 4 : 1.5))
+            .overlay(alignment: .topTrailing) { if g.muhurlu { MMuhur(boy: 26).offset(x: 3, y: -3) } }
         }.buttonStyle(MCokStil())
     }
 }

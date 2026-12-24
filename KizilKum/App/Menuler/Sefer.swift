@@ -104,9 +104,39 @@ private struct BolgeKarti: View {
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
             ZorlukSecici()
+            if depo.p.zorluk == .cehennem { KatmanSecici(bolge: bolge) }
             if depo.p.acik(bolge) { MYaziDugme(yazi: "BAŞLA", simge: "play.fill", renk: MR.altin, punto: 24) { depo.baslat(.sefer, bolge, durum) } }
             else { MYaziDugme(yazi: "Önce \(Bolge.allCases[max(depo.p.bitenBolge, 0)].ad) bölgesini bitir", simge: "lock.fill", punto: 15, ses: .hata) { Titresim.hata() } }
         }.pano(bolge.renk)
+    }
+}
+
+/// Cehennem seçiliyken: katman seçimi, etkisi ve ödülü
+private struct KatmanSecici: View {
+    let bolge: Bolge
+    @Environment(Depo.self) private var depo
+    private var n: Int { min(depo.p.katman, depo.p.enUstKatman) }
+    private var alt: String {
+        if depo.p.katmanAcik == 0 { return "Dokuz bölgeyi tek seferde bitir: gemin mühürlenir, katmanlar açılır." }
+        if bolge != .kumul { return "Katman ve mühür için \(Bolge.kumul.ad)'dan başla." }
+        if n == 0 { return "Katmansız. Tam sefer gemini ve evrimleşen ilk silahını mühürler." }
+        func yuzde(_ k: Double) -> Int { Int(((pow(k, Double(n)) - 1) * 100).rounded()) }
+        let guc = "Düşman canı +\u{2060}%\(yuzde(Denge.katmanCan)), hasarı +\u{2060}%\(yuzde(Denge.katmanHasar))."
+        if depo.p.bitenKatman >= n { return guc + " Bitirdin." }
+        if let o = Profil.katmanOdulu(n) { return guc + " Ödül: \(o)" }
+        return guc + " Sonraki ödül katman \(n + 1)'de."
+    }
+    var body: some View {
+        VStack(spacing: 4) {
+            if depo.p.katmanAcik > 0 {
+                HStack(spacing: 10) {
+                    MSimgeDugme(simge: "minus", ad: "Önceki katman") { depo.p.katman = max(n - 1, 0) }.opacity(n == 0 ? 0.35 : 1).disabled(n == 0)
+                    VStack(spacing: 3) { Text(n == 0 ? "Katmansız" : "Katman \(n)").metin(17, MR.altin); MNoktalar(dolu: depo.p.bitenKatman, toplam: Denge.katmanSayisi, boy: 6) }.frame(maxWidth: .infinity)
+                    MSimgeDugme(simge: "plus", ad: "Sonraki katman") { depo.p.katman = min(n + 1, depo.p.enUstKatman) }.opacity(n == depo.p.enUstKatman ? 0.35 : 1).disabled(n == depo.p.enUstKatman)
+                }
+            }
+            Text(alt).metin(13, MR.krem, .bold, satir: 2).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+        }
     }
 }
 

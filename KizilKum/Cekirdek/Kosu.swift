@@ -14,6 +14,8 @@ struct KosuAyari: Codable {
     var acikSilahlar: [Silah] = [.gunes, .sacma, .fuze, .alev]
     /// Günün Koşusu'nun kuralı (nil = yok)
     var kural: Kural?
+    /// Cehennem katmanı 1...10 (nil = katmansız). Eski yarım koşuda yoktur, hep seçmeli kalmalı
+    var katman: Int?
     func gel(_ g: Gelistirme) -> Int { atolye[g.rawValue] ?? 0 }
 }
 
