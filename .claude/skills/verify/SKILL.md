@@ -5,7 +5,7 @@ description: Oyunun kodu, dengesi, görseli ya da derleme betiği değiştiğind
 # Çalıştır, bozmaya çalış, gördüğünü söyle
 Yalnız değişeni dene, geçeni tekrarlama. En çok 3 düzelt-dene turu.
 
-## 1. Burada (Mac dakikası harcamaz)
+## 1. Burada (Mac'i beklemeden)
 | Değişen | Komut |
 |---|---|
 | Her şey | `arac/kur.sh`; `arac/swiftc -frontend -parse <değişen dosyalar>`; aynı işlevde çift ad var mı bak |

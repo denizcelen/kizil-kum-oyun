@@ -1,5 +1,5 @@
 name: IPA
-# Yalnız oyun kodu/görseli değişince çalışır: Mac dakikası ücretsiz kotada 10 katı sayılır. Ara kayıtta [skip ci].
+# Yalnız oyun kodu/görseli değişince çalışır. Açık repoda Mac ücretsiz; pull_request tetiği EKLEME. Ara kayıtta [skip ci].
 on:
   push:
     branches: [main]

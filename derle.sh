@@ -3,7 +3,7 @@
 set -o pipefail; cd "$(dirname "$0")"; mkdir -p cikti
 exec > >(tee cikti/gunluk.txt) 2>&1
 B=app.kizilkum.oyun; echo "commit $GITHUB_SHA"; xcodebuild -version | sed -n 1p
-derle() { xcodebuild -project KizilKum.xcodeproj -target KizilKum -configuration Release -sdk "$1" SYMROOT="$PWD/yapi-$1" OBJROOT="$PWD/yapi-$1" CURRENT_PROJECT_VERSION="$((${GITHUB_RUN_NUMBER:-0} + 100))" CODE_SIGNING_ALLOWED=NO "${@:2}" -quiet build 2>&1 | grep -E "error|BUILD" | sort -u; return "${PIPESTATUS[0]}"; }
+derle() { xcodebuild -project KizilKum.xcodeproj -target KizilKum -configuration Release -sdk "$1" SYMROOT="$PWD/yapi-$1" OBJROOT="$PWD/yapi-$1" CURRENT_PROJECT_VERSION="$((${GITHUB_RUN_NUMBER:-0} + 200))" CODE_SIGNING_ALLOWED=NO "${@:2}" -quiet build 2>&1 | grep -E "error|BUILD" | sort -u; return "${PIPESTATUS[0]}"; }
 derle iphoneos > cikti/iphoneos.txt 2>&1 & A=$!
 derle iphonesimulator ARCHS=arm64 > cikti/benzetim.txt 2>&1 & C=$!
 SIM=$(xcrun simctl create SE "iPhone SE (3rd generation)" "$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print([r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["platform"]=="iOS" and r["isAvailable"]][-1])')") && xcrun simctl boot "$SIM"

@@ -14,5 +14,5 @@
 | `test/` | Bot: `test/calistir.sh`, sonra `chroot /opt/sw /yapi/bot/a sefer 0.75` |
 
 **Görsel değiştirmek:** `model/modeller/*.py` → `bas.py <modül> <ad>` (`--hizli` önizleme) → `paketle.py --ek` → push. Düşman mermisi: `dmermi.py <ad>` (Blender açılmaz, saniyeler sürer) → `paketle.py --ek`. 
-**Mac derlemesi:** `KizilKum/**` push'lanınca başlar (~7 dk). Ara kayıtta commit mesajına `[skip ci]` koy: Mac dakikası kıt. Sonucu almak: `./bekle.sh /tmp/mac`.
+**Mac derlemesi:** `KizilKum/**` push'lanınca başlar (~7 dk). Ara kayıtta commit mesajına `[skip ci]` koy. Repo açık olduğu için ücretsiz. Sonucu almak: `./bekle.sh /tmp/mac`.
 **Kurallar:** böcek yok · kırmızı-yeşil ayrımına dayanma (tür silüet ve parlaklıkla da ayrılsın) · ekran küçük, ışık göz almasın · her yaratığın gözü kendine ait.
